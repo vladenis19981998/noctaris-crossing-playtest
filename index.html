@@ -14980,7 +14980,7 @@ function mobileCrossing(){
 }
 async function startCrossing(){
  try{
-  const {playCrossing}=await import('./greenwood/crossing.mjs?v=combo-2');
+  const {playCrossing}=await import('./greenwood/crossing.mjs?v=combo-3');
   await playCrossing(game.player,game.enemies,won=>{
    if(!won){game.player.hp=0;greenwoodTrialReturn('defeat');return;}
    for(const enemy of game.enemies){
