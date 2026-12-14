@@ -1,0 +1,31 @@
+/* Overlay stays above the map icon without stealing its touch target. */
+.rail button[data-extra="garrett"],.rail button[data-extra="quests"]{position:relative}
+.map-quest-badges{
+ position:absolute;z-index:5;right:-5px;top:-9px;display:flex;gap:2px;pointer-events:none;
+}
+.rail .map-quest-badges{right:1px;top:-3px}
+.map-quest-badge{
+ display:grid;place-items:center;box-sizing:border-box;width:clamp(16px,4.7vh,21px);height:clamp(16px,4.7vh,21px);
+ color:#ffdf72;background:#281a12;border:1px solid currentColor;border-radius:4px;
+ box-shadow:0 0 0 1px #151315,0 1px 3px #000b;
+ font:bold clamp(14px,4.3vh,19px)/1 Arial,sans-serif;text-shadow:0 1px #2c2015;
+}
+.map-quest-badge[data-quest-type="daily"]{color:#8ee4ff;background:#152733;text-shadow:0 1px #121e2a}
+.map-quest-badge[data-quest-status="ready"]{background:#523419}
+.map-quest-badge[data-quest-type="daily"][data-quest-status="ready"]{background:#184253}
+#map-left-actions .symbol .map-journal-book{width:64%;height:64%;filter:drop-shadow(0 1px 1px #000a)}
+/* An accessible battle is not a quest giver. Reserve the exclamation glyph. */
+.node .mark .classic-map-status[data-map-status="open"]{
+ display:grid;place-items:center;animation:none;background-image:none;
+}
+.node .mark .classic-map-status[data-map-status="open"]::before{
+ content:"";width:6px;height:6px;background:#d6bd80;box-shadow:0 0 0 1px #685133;transform:rotate(45deg);
+}
+
+/* Keep longer ordinals legible on a phone without changing the map layout. */
+.node .mission-ordinal{
+ color:#fae3af;font:700 clamp(10px,2.4vmin,16px)/1 Georgia,serif;
+ letter-spacing:-.03em;text-shadow:0 1px 2px #0e0d0a;z-index:1;
+ pointer-events:none;white-space:nowrap;
+}
+.node.locked .mission-ordinal{color:#b6b09b}

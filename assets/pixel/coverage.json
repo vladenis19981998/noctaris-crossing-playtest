@@ -1,0 +1,221 @@
+{
+  "visualRevisions": {
+    "brute": "assets/pixel/actors/brute_palette_v2/manifest.json"
+  },
+  "actors": {
+    "boar": "assets/pixel/actors/boar/manifest.json",
+    "wolf": "assets/pixel/actors/wolf/manifest.json",
+    "spider": "assets/pixel/actors/spider/manifest.json",
+    "swampLeech": "assets/pixel/actors/swampLeech/manifest.json",
+    "swampDrowned": "assets/pixel/actors/swampDrowned/manifest.json",
+    "swampReedStalker": "assets/pixel/actors/swampReedStalker/manifest.json",
+    "swampMireHerbalist": "assets/pixel/actors/swampMireHerbalist/manifest.json",
+    "swampShellguard": "assets/pixel/actors/swampShellguard/manifest.json",
+    "swampBogWitch": "assets/pixel/actors/swampBogWitch/manifest.json",
+    "old_witch": "assets/pixel/actors/old_witch/manifest.json",
+    "swampReedArcher": "assets/pixel/actors/swampReedArcher/manifest.json",
+    "swamp_keeper": "assets/pixel/actors/swamp_keeper/manifest.json",
+    "swampGuardian": "assets/pixel/actors/swampGuardian/manifest.json",
+    "casWarden": "assets/pixel/actors/casWarden/manifest.json",
+    "casExecutioner": "assets/pixel/actors/casExecutioner/manifest.json",
+    "casCommandant": "assets/pixel/actors/casCommandant/manifest.json",
+    "prison_sword": "assets/pixel/actors/prison_sword/manifest.json",
+    "heavy_jailer": "assets/pixel/actors/heavy_jailer/manifest.json",
+    "prison_bow": "assets/pixel/actors/prison_bow/manifest.json",
+    "watch_captain": "assets/pixel/actors/watch_captain/manifest.json",
+    "reserve_guard": "assets/pixel/actors/reserve_guard/manifest.json",
+    "commandant_bodyguard": "assets/pixel/actors/commandant_bodyguard/manifest.json",
+    "veteran": "assets/pixel/actors/veteran/manifest.json",
+    "renegadeMage": "assets/pixel/actors/renegadeMage/manifest.json",
+    "eliteRenegadeMage": "assets/pixel/actors/eliteRenegadeMage/manifest.json",
+    "bear": "assets/pixel/actors/bear/manifest.json",
+    "blackWolf": "assets/pixel/actors/blackWolf/manifest.json",
+    "bandit_man": "assets/pixel/actors/forest_fugitive_man/manifest.json",
+    "bandit_woman": "assets/pixel/actors/forest_fugitive_woman/manifest.json",
+    "ranger": "assets/pixel/actors/ranger/manifest.json",
+    "swordsman": "assets/pixel/actors/swordsman/manifest.json",
+    "brute": "assets/pixel/actors/brute/manifest.json",
+    "warren": "assets/pixel/actors/warren/manifest.json",
+    "reynard_bodyguard": "assets/pixel/actors/reynard_bodyguard/manifest.json",
+    "reynard": "assets/pixel/actors/reynard/manifest.json",
+    "bandit_boss": "assets/pixel/actors/bandit_boss/manifest.json",
+    "orc": "assets/pixel/actors/orc/manifest.json",
+    "ridgeWolf": "assets/pixel/actors/ridgeWolf/manifest.json",
+    "ridgeBear": "assets/pixel/actors/ridgeBear/manifest.json",
+    "ridgeOrcSkirmisher": "assets/pixel/actors/ridgeOrcSkirmisher/manifest.json",
+    "ridgeOrcCommander": "assets/pixel/actors/ridgeOrcCommander/manifest.json",
+    "ridgeOgreMiner": "assets/pixel/actors/ridgeOgreMiner/manifest.json",
+    "ridgeOgreChief": "assets/pixel/actors/ridgeOgreChief/manifest.json",
+    "swampArmoredCrab": "assets/pixel/actors/swampArmoredCrab/manifest.json",
+    "swampDrownedV3": "assets/pixel/actors/swampDrownedV3/manifest.json",
+    "swampReedEffigy": "assets/pixel/actors/swampReedEffigy/manifest.json",
+    "swampRootHound": "assets/pixel/actors/swampRootHound/manifest.json",
+    "swampMudGolem": "assets/pixel/actors/swampMudGolem/manifest.json",
+    "swampOccultHealer": "assets/pixel/actors/swampOccultHealer/manifest.json",
+    "swampGlukhomor": "assets/pixel/actors/swampGlukhomor/manifest.json",
+    "swampMillstoneWarden": "assets/pixel/actors/swampMillstoneWarden/manifest.json",
+    "swampSluiceKeeper": "assets/pixel/actors/swampSluiceKeeper/manifest.json",
+    "swampManorWatchman": "assets/pixel/actors/swampManorWatchman/manifest.json",
+    "swampManorHound": "assets/pixel/actors/swampManorHound/manifest.json",
+    "swampManorFootman": "assets/pixel/actors/swampManorFootman/manifest.json",
+    "swampManorCandleMaid": "assets/pixel/actors/swampManorCandleMaid/manifest.json",
+    "swampManorHoundkeeper": "assets/pixel/actors/swampManorHoundkeeper/manifest.json",
+    "swampManorCook": "assets/pixel/actors/swampManorCook/manifest.json",
+    "swampManorMaster": "assets/pixel/actors/swampManorMaster/manifest.json"
+  },
+  "backgrounds": {
+    "swamp": {
+      "causeway": {
+        "path": "assets/pixel/backgrounds/swamp-authored-causeway.webp",
+        "roadY": 0.762,
+        "source": "approved-style-original"
+      },
+      "causeway-alt": {
+        "path": "assets/pixel/backgrounds/swamp-authored-causeway-alt.webp",
+        "roadY": 0.759,
+        "source": "approved-style-original"
+      },
+      "fen": {
+        "path": "assets/pixel/backgrounds/swamp-authored-fen.webp",
+        "roadY": 0.76,
+        "source": "approved-style-original"
+      },
+      "fen-alt": {
+        "path": "assets/pixel/backgrounds/swamp-authored-fen-alt.webp",
+        "roadY": 0.76,
+        "source": "approved-style-original"
+      },
+      "altar": {
+        "path": "assets/pixel/backgrounds/swamp-authored-altar.webp",
+        "roadY": 0.76,
+        "source": "approved-style-original"
+      },
+      "altar-alt": {
+        "path": "assets/pixel/backgrounds/swamp-authored-altar-alt.webp",
+        "roadY": 0.76,
+        "source": "approved-style-original"
+      },
+      "heart": {
+        "path": "assets/pixel/backgrounds/swamp-authored-heart.webp",
+        "roadY": 0.76,
+        "source": "approved-style-original"
+      },
+      "heart-alt": {
+        "path": "assets/pixel/backgrounds/swamp-authored-heart-alt.webp",
+        "roadY": 0.76,
+        "source": "approved-style-original"
+      },
+      "settlement": {
+        "path": "assets/backgrounds/pixel/swamp/settlement.png",
+        "roadY": 0.765,
+        "source": "approved-harbor-concept-original"
+      },
+      "settlement-alt": {
+        "path": "assets/backgrounds/pixel/swamp/settlement-alt.png",
+        "roadY": 0.77,
+        "source": "approved-harbor-concept-original"
+      },
+      "settlement-market": {
+        "path": "assets/backgrounds/pixel/swamp/settlement-market.png",
+        "roadY": 0.745,
+        "source": "approved-harbor-concept-original"
+      }
+    },
+    "forest": {
+      "0": {
+        "path": "assets/backgrounds/pixel/forest/01-ancient.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "1": {
+        "path": "assets/backgrounds/pixel/forest/02-moonlit.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "2": {
+        "path": "assets/backgrounds/pixel/forest/03-bridge.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "3": {
+        "path": "assets/backgrounds/pixel/forest/04-shrine.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "4": {
+        "path": "assets/backgrounds/pixel/forest/05-waterfalls.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "5": {
+        "path": "assets/backgrounds/pixel/forest/06-magic-glade.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "6": {
+        "path": "assets/backgrounds/pixel/forest/07-night-pines.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "7": {
+        "path": "assets/backgrounds/pixel/forest/08-riverbank.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "8": {
+        "path": "assets/backgrounds/pixel/forest/09-bandit-camp.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "9": {
+        "path": "assets/backgrounds/pixel/forest/10-watchtower.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      }
+    },
+    "mountain": {
+      "0": {
+        "path": "assets/backgrounds/pixel/mountain/01-gate.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "1": {
+        "path": "assets/backgrounds/pixel/mountain/02-bridge.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "2": {
+        "path": "assets/backgrounds/pixel/mountain/03-cave.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "3": {
+        "path": "assets/backgrounds/pixel/mountain/04-ridge.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "4": {
+        "path": "assets/backgrounds/pixel/mountain/05-summit.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      }
+    },
+    "casemates": {
+      "corridors": {
+        "path": "assets/backgrounds/pixel/casemates/corridors.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "barracks": {
+        "path": "assets/backgrounds/pixel/casemates/barracks.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      },
+      "command-hall": {
+        "path": "assets/backgrounds/pixel/casemates/command-hall.webp",
+        "roadY": 0.7695473251028807,
+        "source": "original-authored-pixel-tiles"
+      }
+    }
+  }
+}

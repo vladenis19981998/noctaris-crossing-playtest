@@ -1,0 +1,50 @@
+/* Portraits have their own gilt rim; the rail buttons stay unframed. */
+#hero-open #hero-portrait{
+ box-sizing:border-box;display:grid;place-items:center;flex:none;width:24px;
+ aspect-ratio:1;border:2px solid #c09b62;border-radius:50%;
+ overflow:hidden;background-color:#211912;
+ box-shadow:0 0 0 1px #39271a,0 2px 6px #000b,inset 0 0 0 1px #f4d29666;
+}
+#hero-open #hero-portrait .pixel-icon{display:block;width:100%;height:100%;filter:none}
+#hero-open #hero-portrait svg{width:74%;height:74%}
+html:has(#campaign-battle) body #map-left-actions.rail button{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ color:#f5dc9c!important;text-shadow:0 1px 2px #170e08,0 1px 4px #000!important;
+}
+#map-left-actions button:focus-visible{outline:2px solid #f4cf77;outline-offset:1px}
+#map-left-actions .symbol{
+ flex:none;display:grid;place-items:center;box-sizing:border-box;
+ width:clamp(23px,7.8dvh,34px);height:auto;aspect-ratio:1;
+ padding:0;border:0;border-radius:50%;overflow:hidden;
+ filter:drop-shadow(0 1px 3px #000a);
+}
+#map-left-actions .symbol img{display:block;width:100%;height:100%;object-fit:contain}
+#map-left-actions .symbol[data-map-portrait],#daily-garrett-portrait{
+ background-image:url('../assets/ui/dialogue-portraits.webp');background-size:300% 200%;background-repeat:no-repeat;
+ border:2px solid #c9a264;box-shadow:0 0 0 1px #342316,inset 0 0 0 1px #4c331c;
+}
+#daily-garrett-portrait{display:block;width:40px;height:40px;border-radius:50%;background-position:0 0;flex:none}
+#daily-garrett-portrait[hidden]{display:none}
+#map-left-actions [data-map-portrait="garrett"]{background-position:0 0}
+#map-left-actions [data-map-portrait="edmund"]{background-position:100% 100%}
+#map-left-actions button:not(:disabled):hover .symbol{filter:drop-shadow(0 1px 4px #000b) brightness(1.13)}
+@media(orientation:landscape){#hero-open #hero-portrait{width:18px}}
+@media(max-height:300px) and (orientation:landscape){#hero-open #hero-portrait{width:16px}}
+#map-left-actions button[data-extra="quests"] .label{white-space:normal;line-height:1.04}
+#map-left-actions [data-extra="garrett"][data-quest-state] .symbol{
+ border-color:#ffe28d;box-shadow:0 0 0 1px #73501c,0 0 10px 2px #f4ba5788;
+}
+#map-left-actions .symbol[data-map-portrait="garrett"]{position:relative;overflow:visible}
+.quest-giver-indicator{
+ position:absolute;z-index:1;inset-block-start:0;inset-inline-end:1px;
+ display:block;min-width:8px;text-align:center;color:#ffdf72;font:900 18px/14px Georgia,serif;
+ text-shadow:0 1px 2px #190e05,1px 0 #190e05,-1px 0 #190e05,0 0 5px #ffbd3d;pointer-events:none;
+}
+.quest-giver-indicator[hidden]{display:none}
+[data-quest-state="offer"] .quest-giver-indicator{animation:mapQuestPulse 1.45s ease-in-out infinite}
+[data-quest-state="turn-in"] .quest-giver-indicator{color:#fff094;text-shadow:0 1px 2px #190e05,0 0 8px #ffc440}
+@keyframes mapQuestPulse{
+ 0%,100%{opacity:.12;transform:scale(.94)}
+ 50%{opacity:1;transform:scale(1.13);text-shadow:0 1px 2px #190e05,0 0 10px #ffe16d}
+}
+@media(prefers-reduced-motion:reduce){[data-quest-state="offer"] .quest-giver-indicator{animation:none}}

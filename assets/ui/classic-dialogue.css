@@ -1,0 +1,311 @@
+/* Story, boss and event conversations share their chrome; their layout is unchanged. */
+.classic-dialogue {
+  --dialogue-painted: url('./classic-dialogue-painted.webp');
+  --dialogue-gold: #c4934f;
+  --dialogue-ink: #f8ebd4;
+  --dialogue-bronze-button: linear-gradient(#674829,#3f2a1c 49%,#2b1c13 53%,#3b2619);
+  --dialogue-red-button: linear-gradient(#a94328,#8d2318 38%,#63100a 55%,#7d1b11);
+  --dialogue-button-rim: inset 0 1px #ffe4a36b,inset 0 0 0 1px #351708,0 2px 3px #0009;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue {
+  color:var(--dialogue-ink);
+  background:
+    radial-gradient(ellipse at 50% 0%,var(--scene-light,#a6662829),transparent 66%),
+    linear-gradient(155deg,var(--scene-base,#302419),#17110e 72%,#120d0b)!important;
+  border:1px solid var(--dialogue-gold)!important;
+  border-radius:8px!important;
+  box-shadow:inset 0 0 0 1px #2e1b12,inset 0 0 0 2px #bf8e492c,
+    inset 0 0 18px #090503a8,0 6px 24px #000a!important;
+}
+#overlay>#modal-panel.classic-dialogue {position:relative}
+#overlay>#modal-panel.classic-dialogue::before {display:none!important}
+#greenwood-final-dialogue.classic-dialogue::backdrop {background:#08060582}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue::after {
+  content:"";display:block!important;position:absolute;inset:1px;z-index:2;
+  box-sizing:border-box;pointer-events:none;
+  background:none;border:solid transparent;
+  border-image:url('./classic-dialogue-frame.svg?v=2') 32 / clamp(21px,7dvh,37px) stretch;
+}
+body #overlay #modal-panel.classic-dialogue .dialog-top {
+  background:linear-gradient(90deg,#1d140e,#2f2117,#1d140e)!important;
+  border-bottom-color:#825a32;
+}
+body #overlay #modal-panel.classic-dialogue #modal-title,
+body #greenwood-final-dialogue.classic-dialogue #greenwood-dialogue-title,
+body #random-event-modal .classic-dialogue h2 {
+  color:#f8dfa3!important;text-shadow:0 1px 2px #130a05;
+}
+.classic-dialogue .dialogue-speaker-row[data-speaker-side] {
+  border-color:#79552e70;
+}
+body #overlay #modal-panel.classic-dialogue [data-speaker-side] #modal-speaker,
+body #greenwood-final-dialogue.classic-dialogue [data-speaker-side] #greenwood-dialogue-speaker {
+  min-width:0;padding:3px 11px;border:1px solid #a47744;border-radius:4px;
+  color:#ffe8b0!important;background:linear-gradient(#503821,#2a1b12);
+  box-shadow:inset 0 1px #e9b7663b,0 2px 3px #0006;
+  font:700 clamp(14px,3.8dvh,19px)/1.15 Georgia,serif;
+  overflow-wrap:anywhere;text-shadow:0 1px #100703;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue,#random-event-modal>.event-panel).classic-dialogue button {
+  color:#fff0c8!important;border:1px solid #c19050!important;border-radius:5px!important;
+  border-image:none!important;
+  background:var(--dialogue-bronze-button)!important;
+  box-shadow:var(--dialogue-button-rim)!important;
+  text-shadow:0 1px 2px #1a0804!important;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue,#random-event-modal>.event-panel).classic-dialogue
+  :is(#modal-next,#modal-grind,#modal-close,#greenwood-dialogue-next,.classic-dialogue-continue) {
+  background:var(--dialogue-red-button)!important;
+  border-color:#e4ad62 #bb8346 #916033 #c28d50!important;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue,#random-event-modal>.event-panel).classic-dialogue button:disabled {
+  opacity:.55;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue,#random-event-modal>.event-panel).classic-dialogue button:focus-visible {
+  outline:2px solid #ffe6a5;outline-offset:1px;
+}
+
+/* Mirror the reference composition: medallion left, name above speech, two matched buttons. */
+#overlay>#modal-panel.classic-dialogue-layout,#greenwood-final-dialogue.classic-dialogue-layout[open] {
+  --medallion:clamp(64px,25vw,min(118px,26dvh));
+  display:flex;flex-direction:column;gap:12px;
+  max-width:min(650px,100%);box-sizing:border-box;
+  padding:clamp(13px,3.8dvh,25px)!important;
+  overflow:hidden;text-align:left!important;
+}
+@media(min-width:621px) and (min-height:521px){
+ #overlay>#modal-panel.classic-dialogue-layout,#greenwood-final-dialogue.classic-dialogue-layout[open]{
+  width:min(650px,92%)!important;
+ }
+}
+@media(max-height:350px){
+ #overlay>#modal-panel.classic-dialogue-layout,#greenwood-final-dialogue.classic-dialogue-layout[open] {
+  --medallion:clamp(60px,23dvh,80px);
+  gap:8px;
+ }
+}
+.classic-dialogue-visually-hidden,.classic-dialogue-conversation:has(.dialogue-portrait:not([hidden])) > :is(#modal-title,#greenwood-dialogue-title) {
+  position:absolute!important;width:1px!important;height:1px!important;
+  overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none;
+}
+body #overlay #modal-panel.classic-dialogue-layout #modal-close {
+  position:absolute;z-index:3;top:7px;right:7px;box-sizing:border-box;
+  width:44px!important;height:44px!important;padding:0!important;
+  display:grid;place-items:center;
+  font:700 29px/1 Georgia,serif!important;
+}
+.classic-dialogue-conversation {
+  display:grid;grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"heading" "speaker" "speech";
+  grid-template-rows:auto auto minmax(0,1fr);column-gap:clamp(10px,2.4vw,20px);
+  min-height:0;flex:0 1 auto;align-content:start;
+}
+.classic-dialogue-conversation:has(.dialogue-portrait:not([hidden])) {
+  grid-template-columns:var(--medallion) minmax(0,1fr);
+  grid-template-areas:"face speaker" "face speech";
+  grid-template-rows:auto minmax(0,1fr);
+}
+#overlay #modal-panel.classic-dialogue-layout .classic-dialogue-conversation {
+  padding-top:2px;
+}
+#overlay #modal-panel.classic-dialogue-layout :is(#modal-speaker,#modal-title) {margin-right:44px!important}
+.classic-dialogue-conversation > .dialogue-speaker-row:not([hidden]) {display:contents}
+.classic-dialogue-layout .classic-dialogue-conversation > :is(#modal-title,#greenwood-dialogue-title) {
+  grid-area:heading;min-width:0;margin-bottom:6px!important;overflow-wrap:anywhere;align-self:start;
+}
+body #overlay #modal-panel.classic-dialogue-layout .dialogue-portrait,
+body #greenwood-final-dialogue.classic-dialogue-layout .dialogue-portrait {
+  grid-area:face;align-self:start;justify-self:start;width:var(--medallion);box-sizing:border-box;
+  border:clamp(2px,.58dvh,4px) solid;
+  border-color:#ffe1a0 #ba7d35 #ac6f30 #dfad58;
+  outline:1px solid #6f401c;outline-offset:1px;
+}
+body #overlay #modal-panel.classic-dialogue-layout #modal-speaker,
+body #greenwood-final-dialogue.classic-dialogue-layout #greenwood-dialogue-speaker {
+  grid-area:speaker;align-self:start;justify-self:start;z-index:1;
+  box-sizing:border-box;min-width:min(100%,clamp(98px,24vw,158px));max-width:100%;
+  margin-bottom:7px;padding:5px 15px;position:relative;isolation:isolate;text-align:center;
+  font:700 clamp(15px,4.7dvh,23px)/1.12 Georgia,serif;
+  border:0;border-radius:0;box-shadow:none;background:none;color:#ffe7ab!important;
+}
+.classic-dialogue-layout .classic-dialogue-conversation :is(#modal-speaker,#greenwood-dialogue-speaker)::before,
+.classic-dialogue-layout .classic-dialogue-conversation :is(#modal-speaker,#greenwood-dialogue-speaker)::after {
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  clip-path:polygon(9px 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,9px 100%,0 50%);
+}
+.classic-dialogue-layout .classic-dialogue-conversation :is(#modal-speaker,#greenwood-dialogue-speaker)::before {
+  inset:0;background:linear-gradient(#f3d899,#a37237 53%,#bc8b4e);
+}
+.classic-dialogue-layout .classic-dialogue-conversation :is(#modal-speaker,#greenwood-dialogue-speaker)::after {
+  inset:1px 2px;background:linear-gradient(#533820,#25160e 78%,#392215);
+}
+.classic-dialogue-conversation:has(.dialogue-portrait:not([hidden]))::after {
+  content:"";grid-area:speaker;align-self:start;margin:15px 32px 0 0;height:2px;
+  background:linear-gradient(90deg,#cb9857,#a67439 70%,#98643826);
+  pointer-events:none;
+}
+#overlay #modal-panel.classic-dialogue-layout .mobile-dialogue-scroll,
+#greenwood-final-dialogue.classic-dialogue-layout .mobile-dialogue-scroll {
+  grid-area:speech;display:block;min-height:0;overflow:auto;overscroll-behavior:contain;
+  max-width:100%;padding:0 3px 1px 0;overflow-wrap:anywhere;
+  scrollbar-width:thin;scrollbar-color:#9c794f #201810;
+}
+#overlay #modal-panel.classic-dialogue-layout #modal-text,
+#greenwood-final-dialogue.classic-dialogue-layout #greenwood-dialogue-text {
+  font:500 clamp(15px,4dvh,20px)/1.36 Georgia,serif!important;
+  color:#f8ecd9!important;margin-block:0!important;
+}
+#overlay #modal-panel.classic-dialogue-layout[data-dialogue-clue] #modal-text {color:#ffe2a5!important;font-weight:700!important}
+#overlay #modal-panel.classic-dialogue-layout .dialog-actions,
+#greenwood-final-dialogue.classic-dialogue-layout .mobile-dialogue-actions {
+  display:flex;justify-content:center;gap:clamp(7px,3.8vw,33px);
+  width:min(100%,520px);align-self:center;flex:0 0 auto;flex-wrap:wrap;
+  padding-top:0;border-top:0;margin:0;
+}
+#overlay #modal-panel.classic-dialogue-layout .dialog-actions button,
+#greenwood-final-dialogue.classic-dialogue-layout .mobile-dialogue-actions button {
+  flex:1 1 36%;min-width:0;width:auto;min-height:44px!important;
+  font:700 clamp(14px,4dvh,20px)/1.2 Georgia,serif!important;
+}
+#overlay #modal-panel.classic-dialogue-layout .dialog-actions button[hidden] {display:none!important}
+#overlay>#modal-panel.classic-dialogue-layout::before,
+#greenwood-final-dialogue.classic-dialogue-layout[open]::before {
+  content:"";display:block!important;position:absolute;z-index:2;
+  width:8px;height:8px;left:calc(50% - 4px);bottom:3px;transform:rotate(45deg);
+  background:#4d2915;border:1px solid #dbc184!important;
+  border-radius:1px;box-shadow:0 0 2px #df9954;pointer-events:none;
+  inset-inline-end:auto;inset-block-start:auto;
+}
+
+/* Painted panel from the selected reference, separate from the live speech and controls. */
+body #overlay.overlay {align-items:center;justify-content:center}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue-layout {
+  --painted-width:min(550px,calc(92vw - env(safe-area-inset-left) - env(safe-area-inset-right)),155dvh);
+  --medallion:clamp(64px,calc(var(--painted-width) * .248),min(142px,34dvh));
+  box-sizing:border-box;width:var(--painted-width)!important;max-width:100%;
+  min-height:min(calc(var(--painted-width) / 2.08),82dvh);
+  max-height:calc(100dvh - max(8px,env(safe-area-inset-top)) - max(8px,env(safe-area-inset-bottom)))!important;
+  justify-content:space-between;gap:clamp(8px,2.4dvh,15px);
+  padding:clamp(18px,7dvh,35px) clamp(17px,4.2vw,32px) clamp(23px,calc(var(--painted-width) * .068),38px)!important;
+  border:0!important;border-radius:clamp(10px,4dvh,28px)!important;
+  box-shadow:0 6px 16px #000b!important;
+  background:
+    radial-gradient(ellipse at 50% 25%,var(--scene-light,transparent),transparent 74%),
+    var(--dialogue-painted) center / 100% 100% no-repeat!important;
+}
+#greenwood-final-dialogue.classic-dialogue-layout[open] {
+  inset:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right))
+    max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))!important;
+  margin:auto!important;height:max-content;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue.classic-dialogue-layout::before,
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue.classic-dialogue-layout::after {
+  content:none;display:none!important;
+}
+#overlay>#modal-panel.classic-dialogue-layout[data-dialogue-scene="torchlight"],
+#greenwood-final-dialogue.classic-dialogue-layout[data-dialogue-scene="torchlight"] {--scene-light:#cb792719}
+#overlay>#modal-panel.classic-dialogue-layout[data-dialogue-scene="moonlight"],
+#greenwood-final-dialogue.classic-dialogue-layout[data-dialogue-scene="moonlight"] {--scene-light:#7661bc22}
+body #overlay #modal-panel.classic-dialogue-layout #modal-close {
+  top:clamp(8px,3.8dvh,19px);right:clamp(10px,3.4vw,25px);
+  color:#ffe495!important;text-shadow:0 1px 3px #4e0b02!important;
+}
+body #overlay #modal-panel.classic-dialogue-layout .classic-dialogue-conversation {padding-top:0}
+.classic-dialogue-layout .classic-dialogue-conversation:has(.dialogue-portrait:not([hidden]))::after {content:none}
+body #overlay #modal-panel.classic-dialogue-layout .dialog-actions,
+body #greenwood-final-dialogue.classic-dialogue-layout .mobile-dialogue-actions {width:min(79%,460px)}
+@media(max-height:350px) {
+  body #overlay>#modal-panel.classic-dialogue-layout,
+  body #greenwood-final-dialogue.classic-dialogue-layout[open] {
+    --medallion:clamp(60px,24dvh,86px);
+  }
+}
+@media(max-width:450px) and (orientation:portrait) {
+  body #overlay>#modal-panel.classic-dialogue-layout,
+  body #greenwood-final-dialogue.classic-dialogue-layout[open] {--medallion:clamp(61px,21vw,84px)}
+  body #overlay #modal-panel.classic-dialogue-layout .dialog-actions,
+  body #greenwood-final-dialogue.classic-dialogue-layout .mobile-dialogue-actions {width:92%}
+}
+
+/* Widget atlas source: 1536 × 1024. The alpha-backed art is separate from the live labels. */
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue,#random-event-modal>.event-panel).classic-dialogue button {
+  background:url('./classic-dialogue-widgets.webp') 77.5178% 41.63823% / 277.75769% 706.2069% no-repeat!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue,#random-event-modal>.event-panel).classic-dialogue
+  :is(#modal-next,#modal-grind,#greenwood-dialogue-next,.classic-dialogue-continue,.classic-dialogue-primary) {
+  background:url('./classic-dialogue-widgets.webp') 77.6868% 66.47597% / 274.77639% 682.66667% no-repeat!important;
+}
+body #overlay #modal-panel.classic-dialogue-layout #modal-close {
+  background:url('./classic-dialogue-widgets.webp') 69.54644% 91.37344% / 1044.89796% 716.08392% no-repeat!important;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue,#random-event-modal>.event-panel).classic-dialogue button:active:not(:disabled) {
+  filter:brightness(.85);
+}
+body #overlay #modal-panel.classic-dialogue-layout .dialog-actions #modal-prev:disabled,
+body #greenwood-final-dialogue.classic-dialogue-layout .mobile-dialogue-actions #greenwood-dialogue-prev:disabled {
+  opacity:1;filter:saturate(.75) brightness(.84);
+}
+body #overlay #modal-panel.classic-dialogue.classic-dialogue-layout [data-speaker-side] #modal-speaker,
+body #greenwood-final-dialogue.classic-dialogue.classic-dialogue-layout [data-speaker-side] #greenwood-dialogue-speaker {
+  border:0;border-radius:0;box-shadow:none;
+  background:url('./classic-dialogue-widgets.webp') 90.04392% 15.27936% / 180.07034% 696.59864% no-repeat!important;
+  padding:7px clamp(23px,5vw,36px);
+  min-width:min(100%,clamp(131px,30vw,200px));
+  margin-bottom:5px!important;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue).classic-dialogue.classic-dialogue-layout
+  :is(#modal-speaker,#greenwood-dialogue-speaker)::before,
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue).classic-dialogue.classic-dialogue-layout
+  :is(#modal-speaker,#greenwood-dialogue-speaker)::after {content:none}
+body #overlay #modal-panel.classic-dialogue-layout .dialogue-portrait,
+body #greenwood-final-dialogue.classic-dialogue-layout .dialogue-portrait {
+  position:relative;outline:none;border:0;
+  padding:calc(var(--medallion) * .063);
+  background-origin:content-box;background-clip:content-box;
+}
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue).classic-dialogue-layout .dialogue-portrait::before {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:url('./classic-dialogue-widgets.webp') 10.54131% 48.7619% / 318.01242% 205.21042% no-repeat;
+}
+
+/* Keep heading, nameplate and speech inside the painted rails, not the outer shell. */
+body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue-layout {
+  --dialogue-height:min(max(248px,calc(var(--painted-width) / 2.08)),82dvh);
+  height:var(--dialogue-height)!important;
+  padding-block:calc(var(--dialogue-height) * .175 + 4px) clamp(20px,calc(var(--dialogue-height) * .12),36px)!important;
+  padding-inline:max(19px,calc(var(--painted-width) * .075))!important;
+}
+
+/* The event keeps its full-screen illustration and right-hand column.
+   Only the inner content scrolls; the same painted dialogue frame stays fixed. */
+body #random-event-modal>.event-panel.classic-dialogue {
+  --event-frame-height:min(calc(100dvh - 16px),510px);
+  --event-side:clamp(15px,3.3vw,34px);
+  position:relative;box-sizing:border-box;
+  height:var(--event-frame-height);
+  min-height:0;
+  overflow:hidden;
+  margin-right:clamp(5px,1vw,12px)!important;
+  padding:calc(var(--event-frame-height) * .155 + 4px) var(--event-side) calc(var(--event-frame-height) * .115 + 4px)!important;
+  color:var(--dialogue-ink);
+  background:var(--dialogue-painted) center / 100% 100% no-repeat!important;
+  border:0!important;
+  border-radius:clamp(10px,4dvh,25px)!important;
+  box-shadow:0 6px 16px #000b!important;
+  font-family:Georgia,serif;
+}
+body #random-event-modal>.event-panel.classic-dialogue::after {content:none;display:none!important}
+body #random-event-modal>.event-panel.classic-dialogue h2 {margin:4px 0!important;}
+body #random-event-modal>.event-panel.classic-dialogue .event-panel-scroll p {
+  font:500 clamp(13px,3.8dvh,17px)/1.28 Georgia,serif!important;
+  margin:5px 0!important;
+}
+#random-event-modal .event-panel-scroll {
+  height:100%;min-height:0;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:#9c794f #201810;overflow-wrap:anywhere;
+}
+body #random-event-modal>.event-panel.classic-dialogue .event-panel-scroll button {
+  margin:4px 0!important;
+  padding:5px clamp(11px,1.8vw,22px)!important;white-space:normal;
+}

@@ -1,0 +1,85 @@
+/* NPC artwork is a single 3 × 2 sprite sheet; hero portraits follow the selected class. */
+.dialogue-speaker-row{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0}
+.dialogue-speaker-row[data-speaker-side]{justify-content:flex-start}
+.dialogue-speaker-row[data-speaker-side="hero"]{flex-direction:row-reverse;text-align:right}
+.dialogue-speaker-row[hidden],.dialogue-portrait[hidden]{display:none!important}
+.dialogue-portrait{
+ flex:0 0 auto;display:grid;place-items:center;
+ width:clamp(38px,12dvh,60px);aspect-ratio:1;border:2px solid #c09b60;border-radius:50%;
+ background:#211b16 url('./dialogue-portraits.webp?v=reynard-hd-2') 0 0/300% 200% no-repeat;
+ box-shadow:0 0 0 1px #22140c,0 2px 6px #000b,inset 0 0 0 1px #ebce8866;
+}
+.dialogue-portrait[data-portrait="thomas"]{background-position:50% 0}
+.dialogue-portrait[data-portrait="martha"]{background-position:100% 0}
+.dialogue-portrait[data-portrait="varren"]{background-position:0 100%}
+.dialogue-portrait[data-portrait="reynard"]{background-position:50% 100%}
+.dialogue-portrait[data-portrait="edmund"]{background-position:100% 100%}
+.dialogue-portrait[data-portrait="hero"]{background:radial-gradient(circle at 50% 35%,#504638,#1c1818 72%)}
+.dialogue-portrait[data-portrait="hero"] svg{width:72%;height:72%;display:block}
+@media(max-height:350px){.dialogue-portrait{width:34px}}
+
+/* A little light at the rim, with the same dark surface under the speech. */
+[data-dialogue-scene="torchlight"]{
+ --scene-light:#cb792747;
+ --scene-rim:#bf8951;
+ --scene-inner:#ffd08035;
+ --scene-base:#231913;
+}
+[data-dialogue-scene="moonlight"]{
+ --scene-light:#7661bc4d;
+ --scene-rim:#9180c3;
+ --scene-inner:#c0aaff32;
+ --scene-base:#1d1928;
+}
+#overlay>#modal-panel[data-dialogue-scene],#greenwood-final-dialogue[open][data-dialogue-scene]{
+ border-color:var(--scene-rim)!important;
+ background:radial-gradient(ellipse at 50% 0%,var(--scene-light),transparent 58%),
+   linear-gradient(155deg,var(--scene-base),#15110f 79%)!important;
+ box-shadow:inset 0 0 0 1px var(--scene-inner),0 4px 22px #0008!important;
+}
+#overlay #modal-panel[data-dialogue-clue] #modal-text{
+ box-sizing:border-box;min-height:38px;
+ padding:7px 10px 7px 38px;
+ border:1px solid #aa8550;border-radius:6px;
+ color:#ffe2a5!important;font-weight:750!important;
+ background:
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 2h10l4 4v15H5z' fill='%23f7d084' stroke='%23795332' stroke-width='1.5' stroke-linejoin='round'/%3E%3Cpath d='M15 2v5h4M8 10h8m-8 3h7' fill='none' stroke='%23895735' stroke-width='1.4' stroke-linecap='round'/%3E%3Ccircle cx='16.5' cy='17' r='3.7' fill='%23a44937' stroke='%23ffcb79' stroke-width='1'/%3E%3Cpath d='m15.4 17 1 1 1.4-1.6' fill='none' stroke='%23ffd999' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") 9px center/21px no-repeat,
+  linear-gradient(125deg,#45301e,#241b14)!important;
+}
+
+/* Light and haze stay inside the portrait, leaving the center of the face clear. */
+.dialogue-portrait:is([data-portrait="garrett"],[data-portrait="reynard"]){
+ position:relative;overflow:hidden;
+}
+.dialogue-portrait:is([data-portrait="garrett"],[data-portrait="reynard"])::after{
+ content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+}
+.dialogue-portrait[data-portrait="garrett"]::after{
+ background:radial-gradient(ellipse at 2% 73%,#ffe4a980 0%,#ffb84f50 13%,#ec7c2526 29%,transparent 49%);
+ opacity:.66;
+}
+.dialogue-portrait[data-portrait="reynard"]::after{
+ background:
+  radial-gradient(ellipse 66% 25% at 75% 98%,#a085ec82 0%,#795ab74d 55%,transparent 100%),
+  radial-gradient(ellipse 43% 30% at 100% 80%,#be9eff54 0%,#795ab73d 55%,transparent 100%);
+ opacity:.55;
+}
+@media (prefers-reduced-motion:no-preference){
+ .dialogue-portrait[data-portrait="garrett"]::after{animation:noctaris-portrait-torch 2.4s ease-in-out 2}
+ .dialogue-portrait[data-portrait="reynard"]::after{animation:noctaris-portrait-mist 4.6s ease-in-out}
+}
+@keyframes noctaris-portrait-torch{
+ 0%,100%{opacity:.66;transform:translate(0,0)}
+ 18%{opacity:.94;transform:translate(2%,-4%) scale(1.05)}
+ 34%{opacity:.52;transform:translate(-1%,2%)}
+ 53%{opacity:.87;transform:translate(1%,-3%) scale(1.03)}
+ 74%{opacity:.6;transform:translate(0,1%)}
+}
+@keyframes noctaris-portrait-mist{
+ 0%,100%{opacity:.55;transform:translate(0,0) scale(1)}
+ 45%{opacity:.82;transform:translate(-11%,-9%) scale(1.17)}
+ 72%{opacity:.65;transform:translate(-6%,-5%) scale(1.09)}
+}
+
+.dialogue-portrait[data-portrait=dorna]{background:center/cover no-repeat url('../pixel/ui/portraits/dorna.png');image-rendering:pixelated}
+.dialogue-portrait[data-portrait=torvin]{background:center/cover no-repeat url('../pixel/ui/portraits/torvin.png');image-rendering:pixelated}

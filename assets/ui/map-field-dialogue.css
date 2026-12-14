@@ -1,0 +1,106 @@
+/* In-world conversation on the region map. Utility and help windows keep their own layout. */
+body #overlay:not([hidden]):has(>#modal-panel[data-field-dialogue]){
+ display:grid;place-items:end center;padding:8px max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));
+ background:#100e0b42;
+}
+body #overlay[hidden]{display:none}
+body #overlay>#modal-panel[data-field-dialogue].dialog-panel{
+ position:relative;inset:auto;margin:0;width:min(760px,88vw)!important;min-height:0!important;height:auto!important;max-height:min(60dvh,260px)!important;
+ display:grid!important;grid-template-rows:minmax(0,1fr) auto;gap:8px!important;overflow:hidden!important;padding:12px 14px!important;
+ text-align:left;color:#f2dec0;border:1px solid #ad8c59!important;border-radius:4px;
+ background:linear-gradient(124deg,#29261e,#191d1b 68%,#25251a)!important;
+ box-shadow:inset 0 0 0 3px #151512,0 6px 26px #000b!important;
+}
+body #overlay>#modal-panel[data-field-dialogue].dialog-panel::before,
+body #overlay>#modal-panel[data-field-dialogue].dialog-panel::after{content:none!important}
+body #overlay #modal-panel[data-field-dialogue] .classic-dialogue-conversation{
+ display:grid!important;width:100%!important;padding:0!important;min-height:0;
+ grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr);
+ grid-template-areas:"face title" "face speaker" "face speech";column-gap:11px;row-gap:2px;align-content:start;
+}
+body #overlay #modal-panel[data-field-dialogue] .classic-dialogue-conversation::after{content:none}
+body #overlay #modal-panel[data-field-dialogue] #modal-title{
+ grid-area:title;position:static!important;width:auto!important;height:auto!important;clip-path:none!important;overflow:visible!important;
+ white-space:normal!important;margin:0 40px 0 0!important;color:#c9a777!important;font:700 11px/1.2 system-ui!important;text-transform:uppercase;letter-spacing:.11em;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-speaker{
+ grid-area:speaker;display:block;margin:0 36px 0 0!important;text-align:left!important;justify-self:start;
+ font:700 clamp(14px,4.4dvh,19px)/1.16 Georgia!important;color:#f3d09a;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-speaker::before,
+body #overlay #modal-panel[data-field-dialogue] #modal-speaker::after{content:none!important}
+body #overlay #modal-panel[data-field-dialogue] #modal-portrait:not([hidden]){
+ grid-area:face;position:static;inset:auto;display:grid;place-items:center;overflow:hidden;
+ box-sizing:border-box;margin:0;width:58px;height:63px;align-self:start;
+ background-color:#161713;border:1px solid #a68a60;border-radius:3px;box-shadow:inset 0 0 0 2px #30281e;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-portrait::before,
+body #overlay #modal-panel[data-field-dialogue] #modal-portrait::after{content:none!important}
+body #overlay #modal-panel[data-field-dialogue] #modal-portrait img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+body #overlay #modal-panel[data-field-dialogue] #modal-scroll{
+ grid-area:speech;display:block;margin:1px 5px 0 0!important;min-height:0;max-height:28dvh;overflow:auto;padding:0;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-text{margin:0!important;text-align:left!important;font:clamp(13px,3.8dvh,17px)/1.32 Georgia!important;color:#f3e4cb;}
+body #overlay #modal-panel[data-field-dialogue] .dialog-actions{display:flex!important;justify-content:flex-end;align-items:center;width:100%;gap:7px;margin:0!important;padding:0}
+body #overlay #modal-panel[data-field-dialogue] :is(#modal-next,#modal-prev,[data-region-action]){
+ box-sizing:border-box;min-height:44px!important;width:auto!important;flex:0 0 auto!important;min-width:76px;padding:4px 11px!important;
+ border:1px solid #b49260!important;border-radius:3px!important;font:700 13px/1.1 Georgia!important;
+ color:#f6e2bb!important;background:linear-gradient(#624a2e,#392a20)!important;
+ box-shadow:inset 0 0 0 2px #271c15,0 2px #161412!important;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-prev:disabled{opacity:.42}
+body #overlay #modal-panel[data-field-dialogue] .dialog-actions>[hidden],
+body #overlay #modal-panel[data-field-dialogue] #modal-speaker-row[hidden],
+body #overlay #modal-panel[data-field-dialogue] #modal-portrait[hidden]{display:none!important}
+body #overlay #modal-panel[data-field-dialogue] #modal-close{
+ position:absolute!important;inset:auto!important;top:4px!important;right:5px!important;width:44px!important;height:44px!important;padding:0!important;z-index:2;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-count{
+ clip-path:none!important;position:absolute!important;inset:auto auto 17px 15px!important;overflow:visible!important;
+ width:auto!important;height:auto!important;color:#c1ab84;font:10px/1.2 system-ui;pointer-events:none;
+}
+@media (max-width:660px){
+ body #overlay>#modal-panel[data-field-dialogue].dialog-panel{width:94vw!important;padding:9px 10px!important;gap:5px!important}
+ body #overlay #modal-panel[data-field-dialogue] .classic-dialogue-conversation{grid-template-columns:45px minmax(0,1fr);column-gap:7px;}
+ body #overlay #modal-panel[data-field-dialogue] #modal-portrait:not([hidden]){width:45px;height:49px}
+}
+/* Unknown speakers and objective-only pages don't reserve an empty portrait column. */
+body #overlay #modal-panel[data-field-dialogue] .classic-dialogue-conversation:not(:has(.dialogue-portrait:not([hidden]))){
+ grid-template-columns:minmax(0,1fr);
+ grid-template-areas:"title" "speaker" "speech";
+}
+
+/* Conversation polish: readable speech, prominent speaker, restrained controls. */
+body #overlay>#modal-panel[data-field-dialogue].dialog-panel{
+ box-sizing:border-box;width:min(820px,94vw)!important;
+ max-height:min(66dvh,290px)!important;
+ background:linear-gradient(110deg,#282219,#181a17 72%)!important;
+ border-radius:6px;gap:7px!important;
+}
+body #overlay #modal-panel[data-field-dialogue] .classic-dialogue-conversation{
+ grid-template-columns:clamp(52px,20dvh,78px) minmax(0,1fr);
+ column-gap:13px;row-gap:4px;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-speaker-row:not([hidden]){display:contents!important}
+body #overlay #modal-panel[data-field-dialogue] #modal-portrait:not([hidden]){
+ width:100%;height:auto;aspect-ratio:1/1.08;border-color:#c3a16b;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-text{
+ font:500 clamp(15px,4.2dvh,19px)/1.42 system-ui,sans-serif!important;
+ color:#f5e9d5!important;overflow-wrap:anywhere;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-speaker{color:#f5cf85!important}
+body #overlay #modal-panel[data-field-dialogue] .dialog-actions{
+ border-top:1px solid #a68a5840;padding-top:6px!important;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-next{
+ min-width:110px;background:linear-gradient(#76552e,#48321f)!important;
+}
+body #overlay #modal-panel[data-field-dialogue] #modal-prev{background:#29251f!important}
+body #overlay #modal-panel[data-field-dialogue] .classic-dialogue-conversation:not(:has(.dialogue-portrait:not([hidden]))){
+ grid-template-columns:minmax(0,1fr);
+}
+@media(max-height:360px){
+ body #overlay>#modal-panel[data-field-dialogue].dialog-panel{padding:8px 11px!important;gap:4px!important}
+ body #overlay #modal-panel[data-field-dialogue] #modal-scroll{max-height:30dvh}
+}

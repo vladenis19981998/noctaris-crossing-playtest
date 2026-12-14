@@ -1,0 +1,157 @@
+/* NOCTARIS — V14 Gothic gold UI skin candidate.
+   Paint-only changes: no new raster assets, no layout or gameplay changes. */
+:root{
+ --noctaris-ui-skin:v14-gothic-gold;
+ --ink:#efdfc3;--muted:#c1b39d;--line:#947344;--gold:#edc777;
+ --ui-edge:#b08c54;--ui-metal:#665c4d;--ui-glint:#f2d499;
+ --ui-panel:radial-gradient(ellipse at 48% 26%,#29272a 0%,#1b1a1c 48%,#101012 100%);
+ --ui-button:linear-gradient(180deg,#48413b 0%,#2e2926 13%,#201e1e 49%,#121112 53%,#292321 100%);
+ --ui-red:linear-gradient(180deg,#a34c30 0%,#6d1f16 14%,#8a2819 47%,#40100d 53%,#641c13 100%);
+ --ui-frame-shadow:inset 0 0 0 1px #25190e,inset 0 0 0 2px #8b6a3c,inset 0 0 0 3px #332923,0 3px 12px #000b;
+ --ui-button-shadow:inset 0 0 0 1px #20140e,inset 0 1px 2px #e5bc7455,inset 0 -2px 2px #000a,0 1px 3px #0008;
+}
+body{color:var(--ink)}
+.dialog-panel,.detail,.hero-dock .hero-panel{
+ position:relative;background:var(--ui-panel);border-color:var(--ui-edge);
+ border-radius:6px;box-shadow:var(--ui-frame-shadow);
+}
+/* Delicate corner filigree is vector decoration painted with CSS, never a hit target. */
+.dialog-panel::before,.detail::before,.hero-dock .hero-panel::before,
+.dialog-panel::after,.detail::after,.hero-dock .hero-panel::after{
+ content:"";position:absolute;inset:2px;z-index:2;pointer-events:none;border-radius:4px;
+ background:
+ radial-gradient(ellipse at 0 0,transparent 28%,#c99e5e 32%,#c99e5e 37%,transparent 43%,transparent 57%,#6c4d2c 61%,#6c4d2c 66%,transparent 72%) left top/14px 14px no-repeat,
+ radial-gradient(ellipse at 100% 0,transparent 28%,#c99e5e 32%,#c99e5e 37%,transparent 43%,transparent 57%,#6c4d2c 61%,#6c4d2c 66%,transparent 72%) right top/14px 14px no-repeat,
+ radial-gradient(ellipse at 0 100%,transparent 28%,#c99e5e 32%,#c99e5e 37%,transparent 43%,transparent 57%,#6c4d2c 61%,#6c4d2c 66%,transparent 72%) left bottom/14px 14px no-repeat,
+ radial-gradient(ellipse at 100% 100%,transparent 28%,#c99e5e 32%,#c99e5e 37%,transparent 43%,transparent 57%,#6c4d2c 61%,#6c4d2c 66%,transparent 72%) right bottom/14px 14px no-repeat;
+}
+.dialog-panel::after,.detail::after,.hero-dock .hero-panel::after{
+ inset:4px;border-radius:2px;background:
+ linear-gradient(90deg,#edca86,#6f4c29) left top/12px 1px no-repeat,
+ linear-gradient(180deg,#edca86,#6f4c29) left top/1px 12px no-repeat,
+ linear-gradient(270deg,#edca86,#6f4c29) right top/12px 1px no-repeat,
+ linear-gradient(180deg,#edca86,#6f4c29) right top/1px 12px no-repeat,
+ linear-gradient(90deg,#edca86,#6f4c29) left bottom/12px 1px no-repeat,
+ linear-gradient(0deg,#edca86,#6f4c29) left bottom/1px 12px no-repeat,
+ linear-gradient(270deg,#edca86,#6f4c29) right bottom/12px 1px no-repeat,
+ linear-gradient(0deg,#edca86,#6f4c29) right bottom/1px 12px no-repeat;
+}
+.dialog-top,.hero-dock .dialog-top{
+ background:linear-gradient(90deg,#33201a,#241a19 58%,#181517);color:#f1d79e;
+ border-bottom:1px solid #a78149;box-shadow:inset 0 -2px 0 #30241c;
+ border-radius:3px 3px 0 0;text-shadow:0 1px 2px #000;
+ font-family:Georgia,serif;
+}
+.dialog-panel h2,.detail h2,.hero-dock .dialog-top strong{color:#f4d99e;text-shadow:0 1px 2px #000}
+.dialog-panel p,.detail p{color:#e6d9c6}
+.dialog-speaker,.eyebrow{color:#ecc27c}
+.dialog-panel button,.detail button,.hero-dock button,.rail button,.selection button,
+header .head-actions button,header #hero-open{
+ background:var(--ui-button);border-color:#a58a5e;color:#efddbf;
+ box-shadow:var(--ui-button-shadow);text-shadow:0 1px 2px #000;
+}
+.dialog-panel button.primary,.detail button.primary,.selection button.primary,
+.hero-dock .hero-tabs button[aria-pressed=true],#gear-panel #stats-toggle[aria-pressed=true],
+.rail button[data-extra="next"].ready{
+ background:var(--ui-red);border-color:#d8ad65;color:#ffe1a4;
+ box-shadow:inset 0 0 0 1px #3f160c,inset 0 0 0 2px #ba74365f,inset 0 1px 2px #ffcf86a0,0 1px 4px #000a;
+}
+.dialog-top button,.hero-dock .dialog-top button{
+ background:var(--ui-red);border-color:#c29a58;color:#ffdf9b;box-shadow:var(--ui-button-shadow);
+}
+.hero-dock .slot-cell{
+ background:radial-gradient(ellipse at 50% 30%,#353438,#1b1b1e 58%,#101012);
+ border-color:#a28c6e;border-radius:4px;
+ box-shadow:inset 0 0 0 1px #171416,inset 0 1px 2px #d5c29f42,inset 0 -3px 4px #0009;
+}
+.hero-dock .slot-cell.empty{border-style:solid;border-color:#6e6559;opacity:.82}
+.hero-dock .slot-cell.empty .slot-glyph{color:#b5a58e;filter:grayscale(1);opacity:.48}
+.hero-dock .slot-cell[data-rarity=uncommon]{border-color:#84b96b;box-shadow:inset 0 0 0 1px #233722,inset 0 0 5px #80b76c4a}
+.hero-dock .slot-cell[data-rarity=rare]{border-color:#78afe5;box-shadow:inset 0 0 0 1px #20344e,inset 0 0 5px #79a9df4a}
+.hero-dock .slot-cell[data-rarity=epic]{border-color:#ba7de2;box-shadow:inset 0 0 0 1px #432453,inset 0 0 5px #b07bdf66}
+.hero-dock .slot-cell[data-rarity=legendary]{border-color:#f4c374;box-shadow:inset 0 0 0 1px #61421e,inset 0 0 5px #edb86066}
+.hero-dock .slot-cell[aria-pressed=true]{outline:1px solid #ffdf96;outline-offset:-2px}
+.hero-dock .paperdoll{background:radial-gradient(ellipse at 50% 72%,#38302a,#18171a 65%,#121113);border-color:#61503a}
+.hero-dock .paperdoll svg{fill:#343032;stroke:#ad8b58}
+#gear-panel .gear-footer{background:linear-gradient(#29221c,#171517);border-color:#8c7046;box-shadow:inset 0 0 0 1px #3d3024}
+#gear-panel #stats-toggle{background:var(--ui-button);border-color:#ac8b54;box-shadow:var(--ui-button-shadow)}
+#gear-panel #hero-stats>span{background:linear-gradient(90deg,#2e2926,#1c1b1d);border-color:#675339}
+#gear-panel #hero-stats b{color:#f7d58f}
+header,.selection,.map-caption h1,.map-caption .progress{
+ background:linear-gradient(180deg,#35251e,#171518);border-color:#b38d52;
+ box-shadow:inset 0 0 0 1px #4b3824,0 1px 3px #0009;
+}
+#hero-gold{background:linear-gradient(#33251b,#161416);border-color:#a28049;color:#f8ce79}
+.meter{background:#161316;border-color:#aa8753;box-shadow:inset 0 0 0 1px #241b16}
+.meter.hp>i{background:linear-gradient(#e66c53,#9f241d 48%,#6b1110 53%,#9c2b20)}
+.meter.mp>i{background:linear-gradient(#64b4eb,#2678b1 48%,#15477d 53%,#236a9f)}
+.meter.mp[data-rage=true]>i{background:linear-gradient(#eab471,#be632c 48%,#733017 53%,#a24a21)}
+.meter.xp>i{background:linear-gradient(#f4d58a,#a97833)}
+.hero-dock button:disabled,.dialog-panel button:disabled,.detail button:disabled{opacity:.45}
+
+/* V15: actual texture fragments sampled from the FIRST reference.
+   Layout, border-box sizes, hit targets and state logic are unchanged.
+   V14 remains the fallback until the entire upload is available. */
+html.ref-skin{
+ --noctaris-ui-skin:v15-steel-reference;
+ --ink:#e9e3d8;--muted:#bdb8ad;--gold:#f5d69a;
+ --ui-edge:#8e8476;
+ --ui-panel:radial-gradient(ellipse at 45% 36%,#292929,#1d1e1e 60%,#141515);
+ --ui-frame-shadow:0 3px 12px #000b;
+}
+html.ref-skin :is(.dialog-panel,.detail,.hero-dock .hero-panel){
+ background:var(--ui-panel);border-color:#77736b;border-radius:5px;box-shadow:0 4px 10px #000c;
+}
+html.ref-skin :is(.dialog-panel,.detail,.hero-dock .hero-panel)::before{
+ inset:0;background:none;border:6px solid transparent;border-image:url('../ui_v15_frame.png') 24 / 6px stretch;border-radius:0;pointer-events:none;
+}
+html.ref-skin :is(.dialog-panel,.detail,.hero-dock .hero-panel)::after{display:none}
+html.ref-skin :is(.dialog-top,.hero-dock .dialog-top){
+ background:linear-gradient(#292a29,#181919);
+ border-color:#a09a8b;box-shadow:inset 0 -2px 0 #0b0c0c;
+ color:#f5d79c;
+}
+html.ref-skin :is(.hero-dock .dialog-top strong){display:flex;align-items:center;gap:3px;min-width:0}
+html.ref-skin #gear-panel .dialog-top strong::before,
+html.ref-skin #bag-panel .dialog-top strong::before{
+ content:'';width:18px;height:18px;flex:none;background:center/contain no-repeat url('../ui_v15_helmet.png');
+}
+html.ref-skin #bag-panel .dialog-top strong::before{background-image:url('../ui_v15_bag.png')}
+html.ref-skin :is(.dialog-panel button,.detail button,.hero-dock button,.rail button,.selection button,header .head-actions button,header #hero-open,#gear-panel #stats-toggle):not(.slot-cell,#hero-close,#bag-close,#modal-close,#location-close,#bag-open){
+ background:#1c1d1d;border-color:transparent;
+ border-image:url('../ui_v15_button.png') 19 26 19 26 fill / 5px stretch;
+ box-shadow:none;color:#eae4d9;
+}
+html.ref-skin :is(.dialog-panel button.primary,.detail button.primary,.selection button.primary,.hero-dock .hero-tabs button[aria-pressed=true],#gear-panel #stats-toggle[aria-pressed=true],.rail button[data-extra="next"].ready){
+ background:#641d0e;border-color:transparent;
+ border-image:url('../ui_v15_red.png') 19 26 19 26 fill / 5px stretch;
+ box-shadow:none;color:#ffe0a0;
+}
+html.ref-skin :is(#hero-close,#bag-close,#modal-close,#location-close){
+ background:transparent url('../ui_v15_close.png') center/contain no-repeat;
+ border-color:transparent;border-image:none;box-shadow:none;
+ color:transparent;text-shadow:none;
+}
+html.ref-skin :is(.hero-dock .slot-cell,.hero-dock .slot-cell.empty){
+ background:#1c1d1d url('../ui_v15_slot.png') center/100% 100% no-repeat;
+ border-style:solid;border-color:transparent;box-shadow:none;opacity:1;
+}
+html.ref-skin .hero-dock .slot-cell[data-rarity=uncommon]{border-color:#84b96b;box-shadow:inset 0 0 0 1px #84b96b}
+html.ref-skin .hero-dock .slot-cell[data-rarity=rare]{border-color:#78afe5;box-shadow:inset 0 0 0 1px #78afe5}
+html.ref-skin .hero-dock .slot-cell[data-rarity=epic]{border-color:#c477e6;box-shadow:inset 0 0 0 1px #c477e6}
+html.ref-skin .hero-dock .slot-cell[data-rarity=legendary]{border-color:#edbd68;box-shadow:inset 0 0 0 1px #edbd68}
+html.ref-skin .slot-cell[data-art-index] .slot-glyph{
+ width:80%;max-width:40px;aspect-ratio:1;height:auto;font-size:0;
+ background-image:url('../ui_v15_icons.png');background-size:400% 300%;background-position:var(--art-x) var(--art-y);background-repeat:no-repeat;
+}
+html.ref-skin .slot-cell.empty[data-art-index] .slot-glyph{filter:grayscale(1);opacity:.35}
+html.ref-skin .hero-dock .paperdoll{background:radial-gradient(ellipse at center,#292929,#171818);border-color:#615b51}
+html.ref-skin .hero-dock .paperdoll svg{fill:#393939;stroke:#8c8270}
+html.ref-skin #gear-panel .gear-footer,html.ref-skin #gear-panel #hero-stats>span{background:#202121;border-color:#8a8171}
+html.ref-skin :is(header,.selection,.map-caption h1,.map-caption .progress){
+ background:linear-gradient(#30302f,#191a1a);border-color:#9c8c73;box-shadow:inset 0 0 0 1px #353333;
+}
+html.ref-skin header #hero-open,html.ref-skin header .head-actions button{border-color:#8e7447}
+html.ref-skin #bag-open{background:#201e1b url('../ui_v15_bag.png') center/contain no-repeat;border-image:none;color:transparent;text-shadow:none}
+html.ref-skin .meter.hp>i{background:linear-gradient(#e06b58,#b32315 48%,#8e160d 51%,#b62c1d)}
+html.ref-skin .meter.mp>i{background:linear-gradient(#62bdf2,#167ec6 48%,#07528b 51%,#1476b4)}

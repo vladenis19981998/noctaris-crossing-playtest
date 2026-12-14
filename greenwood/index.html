@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>NOCTARIS — Зеленолесье</title>
+<style>
+/* Game UI: prevent Android text selection and native long-press callout; keep editable fields usable. */
+html,body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,textarea,[contenteditable="true"],[contenteditable="true"] *{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+:root{color-scheme:dark;--ink:#ead9b1;--muted:#b6ad92;--line:#716247;--gold:#d9b36b}*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}body{height:100dvh;display:flex;flex-direction:column;background:#19231b;color:var(--ink);font:15px Georgia,serif;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}button,a{font:inherit;touch-action:manipulation}button{color:inherit;background:#232b20;border:1px solid var(--line);border-radius:6px;padding:6px;cursor:pointer}button:disabled{opacity:.45;cursor:not-allowed}button:focus-visible,a:focus-visible{outline:2px solid #f0cb80;outline-offset:2px}a{color:var(--gold)}h1,h2,h3,p{margin:0}header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 10px;border-bottom:1px solid #504a36;background:#181d16;min-height:32px}header h1{font-size:clamp(14px,2.6vw,20px);line-height:1.1}header .chapter{font:10px system-ui;color:var(--muted)}.head-actions{display:flex;align-items:center;gap:8px;font:11px system-ui;white-space:nowrap}.head-actions button{padding:4px 6px}.progress{font:11px system-ui;color:var(--gold);white-space:nowrap}main{flex:1;min-height:0;position:relative;display:grid;grid-template-columns:50px minmax(0,1fr) 50px;grid-template-rows:minmax(0,1fr) auto;gap:3px;padding:3px;background:radial-gradient(ellipse at 20% 75%,#3b4b32 0,transparent 45%),radial-gradient(ellipse at 80% 30%,#364938 0,transparent 55%),#202b22}.map{grid-column:2;grid-row:1;position:relative;min-height:0;min-width:0;isolation:isolate}.map svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.map .terrain{opacity:.6}.node{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;padding:5px;border:0;background:none;display:grid;place-items:center;isolation:isolate}.node .disc{width:32px;height:32px;display:grid;place-items:center;border:1px solid #aca184;border-radius:50%;background:#263126;box-shadow:0 2px 6px #0009;font:bold 15px system-ui;color:var(--ink);position:relative}.node.locked .disc{color:#a6a38e;border-color:#727663;background:#283027}.node.done .disc{background:#3d5635;border-color:#a5c17b}.node.boss .disc{background:#55362d}.node.open .disc{border-color:#e2c17b;background:#70582e}.node[aria-pressed=true] .disc{outline:2px solid #f6d78b;outline-offset:2px}.node .mark{position:absolute;bottom:-3px;right:-3px;background:#19211a;border-radius:50%;width:13px;height:13px;font:10px/13px system-ui;text-align:center;color:#e7d1a4}.rail{grid-row:1;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:2px;min-height:0}.rail.left{grid-column:1}.rail.right{grid-column:3}.rail button{width:47px;min-height:40px;display:grid;place-items:center;align-content:center;gap:1px;padding:2px 1px;background:#1c241bd9;border-color:#716247}.rail .symbol{font:21px/1 system-ui;color:#dec99b}.rail .label{font:9px/1.1 system-ui;color:#d0c3a3}.rail button[data-extra="next"].ready{border-color:#e0b964;background:#5a4828}.selection{grid-row:2;grid-column:1/-1;justify-self:center;max-width:100%;width:min(370px,100%);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px 4px 10px;border:1px solid #8f794e;border-radius:6px;background:#171e16e8;min-height:40px}.selection h2{font-size:14px;line-height:1.1}.selection small{font:10px system-ui;color:var(--muted)}.selection button{font:12px system-ui;min-height:32px;padding:4px 13px;flex:none}.primary{background:#715933;border-color:#bf9c59;font-weight:bold}.overlay{position:fixed;inset:0;z-index:10;background:#101410b8;display:flex;align-items:center;justify-content:center;padding:7px}.overlay[hidden]{display:none}.dialog-panel,.detail{width:min(510px,100%);max-height:100%;min-height:0;display:flex;flex-direction:column;gap:8px;border:1px solid #a78b55;border-radius:8px;padding:clamp(8px,2vw,18px);background:#22271e;box-shadow:0 10px 30px #000a}.dialog-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font:11px system-ui;color:var(--gold)}.dialog-top button{min-height:27px;padding:3px 9px}.dialog-panel h2,.detail h2{font-size:clamp(17px,3vw,23px);line-height:1.1}.dialog-panel p,.detail p{font-size:clamp(13px,2.1vw,17px);line-height:1.3;overflow-wrap:anywhere}.dialog-speaker{color:var(--gold);font-weight:bold}.dialog-actions,.actions{display:flex;flex-wrap:wrap;gap:5px}.dialog-actions button,.actions button{min-height:34px;flex:1 1 40%;font:12px system-ui}.info-head,.info-body{display:grid;gap:4px}.eyebrow{font:10px system-ui;letter-spacing:.08em;color:var(--gold);text-transform:uppercase}.detail h3{font-size:14px;color:#b6ad92;font-weight:normal}.facts{font:12px system-ui;color:#ddcda8}.muted{color:#b6ad92}
+@media(orientation:portrait){main{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto auto}.map{grid-column:1;grid-row:1}.rail{flex-direction:row;justify-content:center;gap:5px}.rail.left{grid-column:1;grid-row:2;justify-content:flex-start;padding-left:3px;width:50%}.rail.right{grid-column:1;grid-row:2;justify-content:flex-end;padding-right:3px;width:50%;justify-self:end}.rail button{width:calc((100% - 10px)/3);min-width:40px;max-width:54px}.selection{grid-row:3;grid-column:1}.chapter{display:none}}
+@media(max-height:320px) and (orientation:landscape){header{min-height:29px;padding:2px 7px}.chapter{display:none}.selection{min-height:36px;padding:3px 6px}.selection button{min-height:28px}.rail button{min-height:36px}.dialog-panel,.detail{gap:5px;padding:8px}.dialog-actions button,.actions button{min-height:30px}}
+@media(max-width:365px){.head-actions{gap:4px;font-size:10px}.progress{font-size:10px}.rail .label{font-size:8px}}
+.node.dungeon .disc{background:#343344;border-color:#aaa1c9;color:#e1d7fa}.node.worldboss .disc{background:#513b30;border-color:#d1a06b;color:#ffd9ab}.node.grind .disc{background:#243d3c;border:1px dashed #82c4bd;color:#b7e4dd}.node.grind .mark{color:#a6e1d9}.node.special-locked .disc{opacity:.65}.node .disc svg{position:static;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.dialog-actions #modal-grind{flex:1 1 100%}.dialog-actions [hidden]{display:none}
+#hero-open{display:flex;align-items:center;gap:4px;min-height:32px;padding:3px 5px;color:#f1dab0;background:#313425;border-color:#9a8154}#hero-open svg{width:20px;height:20px;stroke:currentColor;stroke-width:1.4;fill:none}#hero-gold{font:bold 12px system-ui;color:#efcb78;white-space:nowrap}.head-actions{gap:6px}.hero-panel{width:min(630px,100%);min-height:0;max-height:100%;display:flex;flex-direction:column;gap:6px;padding:10px;background:#22271e;border:1px solid #a78b55;border-radius:8px;box-shadow:0 10px 30px #000a}.hero-panel h2{font-size:19px}.hero-source{font:11px system-ui;color:#b6ad92}.hero-tabs{display:flex;gap:4px}.hero-tabs button{flex:1;min-height:30px;font:12px system-ui}.hero-tabs button[aria-pressed=true]{border-color:#e2c17b;background:#5b492c}.hero-rows{display:grid;gap:3px;min-height:0}.hero-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:4px 6px;background:#2b3327;border:1px solid #494e3c;border-radius:4px;font:12px system-ui;min-height:26px}.hero-row span{min-width:0;overflow-wrap:anywhere}.hero-row b{min-width:0;text-align:right;overflow-wrap:anywhere;color:#e9d4a2;font-weight:500}.hero-row[data-rarity=rare] b{color:#80b8f4}.hero-row[data-rarity=epic] b{color:#cda1ff}.hero-row[data-rarity=legendary] b{color:#ffc76b}.hero-row[data-rarity=uncommon] b{color:#9ada91}.hero-pager{display:flex;align-items:center;justify-content:space-between;gap:6px;font:11px system-ui}.hero-pager button{min-height:28px;min-width:68px}.hero-pager span{color:var(--muted)}@media(max-width:450px){header{padding:3px 5px}header h1{font-size:13px}.head-actions{gap:4px}#hero-open{gap:2px;padding:2px 3px;font-size:10px}#hero-open svg{width:17px;height:17px}#hero-gold{font-size:10px}.progress{font-size:10px}.chapter{display:none}}@media(max-height:320px) and (orientation:landscape){.hero-panel{padding:6px;gap:4px}.hero-panel h2{font-size:16px}.hero-row{min-height:23px;padding:2px 5px;font-size:11px}.hero-tabs button{min-height:26px}}
+
+/* V6 art preview: retain the exact source aspect ratio and align the interactive layer to it. */
+.map-viewport{grid-column:2;grid-row:1;min-width:0;min-height:0;display:grid;place-items:center;container-type:size}
+.map{width:min(100cqw,calc(100cqh * 1671 / 941));height:min(100cqh,calc(100cqw * 941 / 1671));container-type:size;background:#253126;grid-column:auto;grid-row:auto;box-shadow:0 0 0 1px #716247,0 4px 12px #0008}
+#map-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+.map.art-ready .terrain{display:none}
+.node{width:clamp(24px,6.3cqw,44px);height:clamp(24px,6.3cqw,44px);padding:0}
+.node .disc{width:76%;height:76%;font-size:clamp(11px,2.3cqw,16px);border-width:1.5px;box-shadow:0 2px 5px #000d}
+.node .mark{width:12px;height:12px;font-size:9px;line-height:12px;bottom:-2px;right:-2px}
+.node .disc svg{width:65%;height:65%}
+.node.locked .disc{background:#211f1ae8;color:#e0d2b0;border-color:#9c8d70}
+.node.open .disc{background:#65491bea;border-color:#f2cd78;color:#fff3d1}
+.node.done .disc{background:#304629ed;border-color:#b1cc8b}
+.node.boss.locked .disc{background:#442b26e8;border-color:#bf916d}
+.node.dungeon .disc{background:#3f3058ed;border-color:#c5a4ef}
+.node.worldboss .disc{background:#4e2925ed;border-color:#ee8a68}
+.node.grind .disc{background:#163837ed;border:1.5px solid #78d6cf;box-shadow:0 0 5px #3dc1b677}
+header,.selection,.rail button,.dialog-panel,.detail,.hero-panel{background-color:#1c1a15;border-color:#91774f}
+@media(orientation:portrait){.map-viewport{grid-column:1;grid-row:1}}
+
+/* V7: the map is the full landscape playfield. All controls float above it.
+   The same normalized coordinates drive art, roads and markers, even on wide phones. */
+@media(orientation:landscape){
+ header{position:relative;z-index:2;min-height:32px;padding:3px 8px;background:#1c1a15}
+ main{display:block;padding:0;overflow:hidden;background:#19231b}
+ .map-viewport{position:absolute;inset:0;display:block;container-type:size}
+ .map{position:absolute;inset:0;width:100%;height:100%;box-shadow:none;container-type:size}
+ #map-art{object-fit:fill}
+ .node{width:clamp(28px,min(5.5cqw,14cqh),44px);height:clamp(28px,min(5.5cqw,14cqh),44px)}
+ .node .disc{width:82%;height:82%;font-size:clamp(12px,2.2cqw,18px);text-shadow:0 1px 2px #000}
+ .node .mark{width:10px;height:10px;font-size:8px;line-height:10px;right:-3px;bottom:-3px}
+ .rail{position:absolute;z-index:2;min-height:0;justify-content:center;gap:clamp(5px,2vh,14px)}
+ .rail.left{left:5px;top:50%;transform:translateY(-50%);width:auto}
+ .rail.right{right:5px;bottom:5px;width:auto;top:auto}
+ .rail button{width:clamp(34px,5.8vw,47px);min-height:34px;background:#171911ed;border-color:#a58b57;box-shadow:0 2px 7px #0009}
+ .rail .symbol{font-size:19px}
+ .rail .label{font-size:9px}
+ .selection{position:absolute;z-index:2;left:50%;bottom:4px;transform:translateX(-50%);width:min(26%,270px);min-height:34px;max-width:none;gap:4px;padding:3px 4px 3px 7px;background:#171911ed;box-shadow:0 2px 8px #0009}
+ .selection>div{flex:1;min-width:0}
+ .selection h2{font-size:clamp(11px,1.65vw,15px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .selection small{font-size:9px;white-space:nowrap;display:block;overflow:hidden;text-overflow:ellipsis}
+ .selection button{min-height:27px;padding:3px 7px;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:300px){
+ header .chapter{display:none}
+ .rail button{width:34px;min-height:32px}
+ .rail .symbol{font-size:16px}
+ .rail .label{font-size:8px}
+ .selection{min-height:30px;bottom:3px;padding:2px 3px 2px 5px}
+ .selection button{min-height:24px;font-size:10px;padding:2px 5px}
+}
+
+/* V8: transparent floating HUD, no panel or reserved map height. */
+header{background:transparent;border:0;box-shadow:none;color:#fff0cb;text-shadow:0 1px 2px #000,0 0 4px #000,0 0 7px #000;pointer-events:none}
+header h1{font-size:clamp(14px,2.35vw,19px)}
+header .chapter{color:#e9d5af}
+header .head-actions{gap:9px}
+header .head-actions button,header #hero-open{background:transparent;border:0;box-shadow:none;color:#fff0cb;text-shadow:inherit;padding:3px 4px;min-height:29px;pointer-events:auto}
+header #hero-open svg{filter:drop-shadow(0 1px 1px #000) drop-shadow(0 0 2px #000)}
+header a{color:#f5deb0;pointer-events:auto}
+header .progress,header #hero-gold{color:#ffe0a0}
+@media(orientation:landscape){
+ header{position:absolute;z-index:3;top:env(safe-area-inset-top);left:env(safe-area-inset-left);right:env(safe-area-inset-right);min-height:0;padding:3px 8px}
+ header .chapter{display:none}
+ main{flex:1 1 auto;min-height:0}
+ .rail.left{top:clamp(39px,14%,65px);transform:none;gap:clamp(4px,1.5vh,10px)}
+}
+@media(max-width:450px){header .head-actions{gap:4px}header h1{font-size:13px}header #hero-open{padding:2px 3px;min-height:29px}}
+
+/* V9 compact pixel icon set, candidate visual assets. */
+.node .disc .pixel-icon{width:76%;height:76%;stroke:none;fill:none;filter:drop-shadow(0 1px 1px #0008)}
+.node.locked .disc>.pixel-icon{filter:saturate(.38) brightness(.83)}
+.node.open .disc{border-color:#f6d78a;box-shadow:0 0 8px #e4ad5777,0 2px 5px #000d}
+.node.done .disc{border-color:#a9cb85;box-shadow:0 0 5px #8dba6560,0 2px 5px #000d}
+.node .mark{width:14px;height:14px;display:grid;place-items:center;bottom:-3px;right:-3px;background:#211e17;border:1px solid #807358}
+.node .mark .pixel-icon{width:10px;height:10px;filter:none}
+.node.done .mark{border-color:#86aa66}
+.node.open .mark{border-color:#d7b568}
+.node.open .mark .pixel-icon{animation:quest-glow 2.4s ease-in-out infinite}
+@keyframes quest-glow{50%{opacity:.72;filter:drop-shadow(0 0 2px #f3cc78)}}
+.rail .symbol{display:grid;place-items:center;width:22px;height:22px}
+.rail .symbol .pixel-icon{width:100%;height:100%;filter:drop-shadow(0 1px 1px #000)}
+header #hero-open .pixel-icon{width:25px;height:25px;stroke:none;fill:none;filter:drop-shadow(0 1px 2px #000);flex:none}
+@media(max-height:300px) and (orientation:landscape){.rail .symbol{width:17px;height:17px}header #hero-open .pixel-icon{width:21px;height:21px}}
+@media(max-width:450px){header #hero-open .pixel-icon{width:19px;height:19px}.node .mark{width:11px;height:11px}.node .mark .pixel-icon{width:8px;height:8px}}
+@media(prefers-reduced-motion:reduce){.node.open .mark .pixel-icon{animation:none}}
+
+/* V10: reference-inspired compact framed HUD and two independent equipment/bag windows. */
+header{background:linear-gradient(#29231b,#141310);border:1px solid #9b8050;box-shadow:inset 0 0 0 1px #382b1d;pointer-events:auto;gap:5px;padding:2px 5px;min-height:32px;align-items:center}
+header .brand{font:bold clamp(14px,2.3vw,21px) Georgia,serif;letter-spacing:.04em;color:#f0ddba;white-space:nowrap}
+header .head-actions{flex:1;min-width:0;display:flex;gap:4px;justify-content:flex-end}
+header .head-actions button,header #hero-open{border:1px solid #8e7447;border-radius:4px;background:linear-gradient(#342b20,#191713);min-height:28px;padding:2px 4px}
+header #hero-open{flex:1 1 120px;max-width:160px;min-width:74px;justify-content:flex-start}
+header #hero-open .pixel-icon{width:24px;height:24px}
+.hero-hud-level{display:flex;flex:1;min-width:0;flex-direction:column;gap:1px;align-items:stretch;font-size:10px;text-align:left}
+.meter{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;overflow:hidden;border:1px solid #80633f;border-radius:9px;background:#1a1411;color:#fff0d6;font:bold 10px Georgia,serif;white-space:nowrap;text-shadow:0 1px 2px #000}
+.meter>i{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(#b84c43,#731e1b);pointer-events:none}
+.meter>span{position:relative;z-index:1}
+.meter.hp,.meter.mp{flex:1 1 85px;max-width:130px;height:22px}
+.meter.mp>i{background:linear-gradient(#428bc1,#1a447a)}
+.meter.mp[data-rage=true]>i{background:linear-gradient(#d58244,#9d3922)}
+.meter.xp{height:9px;font-size:7px;border-radius:3px}
+.meter.xp>i{background:linear-gradient(#e9bf63,#9e632b)}
+#hero-gold{border:1px solid #80633f;padding:4px 5px;border-radius:4px;background:#191713}
+#bag-open{font-size:17px;line-height:1}
+header a{font-size:10px;white-space:nowrap}
+.map-caption{position:absolute;top:2px;left:5px;right:5px;display:flex;justify-content:space-between;align-items:center;z-index:2;pointer-events:none}
+.map-caption h1,.map-caption .progress{font-size:12px;color:#f5dfb8;background:#1a1813e8;border:1px solid #92774b;padding:3px 8px;border-radius:3px;text-shadow:0 1px 2px #000}
+#hero-overlay{background:transparent;align-items:stretch;justify-content:flex-end;padding:0;pointer-events:auto}
+#shared-inventory{position:fixed;inset:0;z-index:3300;display:grid;place-items:center;background:#171415}
+#shared-inventory[hidden],#shared-inventory iframe[hidden],#shared-inventory-loading[hidden]{display:none}
+#shared-inventory iframe{display:block;width:100%;height:100%;min-width:0;min-height:0;border:0;background:#171415}
+#shared-inventory-loading{display:flex;gap:12px;align-items:center;padding:12px;background:#1a130e;color:#ffe4a3;border:1px solid #aa8555}
+.hero-dock{position:absolute;right:5px;top:60px;bottom:5px;display:flex;align-items:stretch;justify-content:flex-end;gap:4px;max-width:calc(100% - 10px);pointer-events:none}
+.hero-dock .hero-panel{pointer-events:auto;width:clamp(190px,28vw,285px);max-height:none;min-width:0;gap:4px;padding:5px;background:linear-gradient(145deg,#28241bfa,#151713fa);border:1px solid #ac8b54;border-radius:5px;box-shadow:0 2px 12px #000b,inset 0 0 0 1px #4c3b23;overflow:hidden}
+.hero-dock .hero-panel[hidden]{display:none}
+.hero-dock .dialog-top{border-bottom:1px solid #77613e;padding-bottom:2px;font:14px Georgia,serif;color:#f2dbad}
+.hero-dock .dialog-top button{min-height:20px;min-width:22px;padding:0 3px;font-size:16px;line-height:1;background:#272118}
+.hero-summary{display:flex;align-items:center;gap:4px;min-width:0}
+#panel-portrait{display:grid;place-items:center;width:30px;height:30px;border:1px solid #987744;background:#211b15;flex:none}
+#panel-portrait svg{width:27px;height:27px}
+.hero-summary>div:nth-child(2){flex:1;min-width:0}
+.hero-dock h2{font-size:12px;line-height:1.1}
+.hero-dock .hero-source{font:9px/1.1 system-ui;color:#c2b49b}
+.hero-stats{font:9px/1.25 system-ui;color:#e0cda8;display:grid;gap:2px;white-space:nowrap}
+.hero-dock .hero-tabs{gap:3px}
+.hero-dock .hero-tabs button{min-height:22px;font:10px Georgia,serif;padding:2px}
+.gear-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) minmax(0,1.3fr) repeat(2,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;flex:1;min-height:0}
+.paperdoll{grid-column:3;grid-row:1/4;display:grid;place-items:center;min-height:0;min-width:0;background:radial-gradient(#413b2c,#191a15 75%);border:1px solid #54462f;border-radius:3px}
+.paperdoll svg{width:90%;height:90%;max-height:110px;fill:#37352c;stroke:#877451;stroke-width:1}
+.slot-cell{min-height:0;min-width:0;display:grid;place-items:center;position:relative;overflow:hidden;padding:2px;background:radial-gradient(#303126,#171914);border:1px solid #7a694d;border-radius:4px}
+.slot-cell.empty{border-style:dashed;opacity:.7}
+.slot-cell[data-rarity=uncommon]{border-color:#8ab971}.slot-cell[data-rarity=rare]{border-color:#76a8db}.slot-cell[data-rarity=epic]{border-color:#a880d5}.slot-cell[data-rarity=legendary]{border-color:#efbb67}
+.slot-cell[aria-pressed=true]{outline:1px solid #f3d095;outline-offset:-2px}
+.slot-cell .slot-glyph{font-size:clamp(14px,2.5vw,24px);line-height:1}
+.slot-cell .slot-glyph:has(.noctaris-item-icon){position:absolute;inset:2px;display:grid;place-items:center}.slot-cell:has(.noctaris-item-icon){border-color:transparent}.slot-cell small{z-index:1}
+.slot-cell small{position:absolute;right:1px;bottom:1px;font:8px system-ui;color:#fff0d0;background:#14140fbd}
+.item-detail{min-height:22px;font:10px/1.2 system-ui;color:#e3cd9d;overflow-wrap:anywhere}
+.bag-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:4px;flex:1;min-height:0}
+.hero-dock .hero-pager{font-size:10px;gap:4px}
+.hero-dock .hero-pager button{min-width:36px;min-height:22px;padding:1px 5px;font-size:15px;line-height:1}
+@media(orientation:landscape){
+ header{position:absolute;top:env(safe-area-inset-top);padding:2px 5px;height:32px;min-height:32px}
+ .map-caption{top:35px}
+ .rail.left{top:clamp(63px,25%,100px);gap:4px}
+}
+@media(orientation:landscape) and (max-height:300px){
+ header{height:30px;min-height:30px}
+ .map-caption{top:32px}
+ .map-caption h1,.map-caption .progress{font-size:10px;padding:2px 5px}
+ .rail.left{top:58px}
+ .hero-dock{top:55px}
+ .hero-dock .hero-panel{padding:4px;gap:3px}
+ .hero-summary{gap:3px}
+ .hero-dock .hero-source{font-size:8px}
+ .hero-stats{font-size:8px}
+}
+@media(orientation:portrait){
+ header{position:relative;flex-wrap:wrap}
+ header .brand{font-size:13px}
+ header .head-actions{flex:1 1 100%;gap:3px}
+ header #hero-open{min-width:62px;max-width:92px}
+ .meter.hp,.meter.mp{min-width:34px;font-size:8px}
+ #hero-gold{font-size:9px;padding:2px}
+ header a{font-size:9px}
+ .hero-dock{top:100px;bottom:auto;height:min(300px,calc(100% - 110px))}
+ .hero-dock .hero-panel{width:min(205px,calc((100vw - 14px)/2));padding:4px}
+ .hero-dock:not(.split) .hero-panel{width:min(240px,calc(100vw - 10px))}
+ .hero-summary{flex-wrap:wrap}
+ .hero-stats{display:flex;flex-wrap:wrap;gap:3px}
+ .hero-dock .hero-tabs button{font-size:9px}
+ .slot-cell .slot-glyph{font-size:15px}
+ .map-caption{top:2px}
+}
+
+/* V11: compact dedicated HUD row; the map starts below it, not underneath it.
+   Art and interactive coordinates still share the entire remaining rectangle. */
+@media(orientation:landscape){
+ header{position:relative;inset:auto;flex:0 0 26px;height:26px;min-height:26px;padding:1px 5px;gap:5px}
+ header .brand{font-size:clamp(13px,2.1vw,19px)}
+ header .head-actions button,header #hero-open{min-height:22px;height:22px;padding:1px 4px}
+ header #hero-open .pixel-icon{width:19px;height:19px}
+ .hero-hud-level{font-size:9px;line-height:1;gap:1px}
+ .meter.xp{height:8px;font-size:7px}
+ .meter.hp,.meter.mp{height:19px;font-size:10px}
+ #hero-gold{padding:2px 5px;line-height:1.2}
+ #bag-open{font-size:15px;line-height:1}
+ main{flex:1 1 0;min-height:0}
+ .map-caption{top:3px}
+ .rail.left{top:clamp(29px,14%,50px)}
+}
+@media(orientation:landscape) and (max-height:300px){
+ header{height:24px;min-height:24px;flex-basis:24px}
+ header .head-actions button,header #hero-open{height:20px;min-height:20px}
+ header #hero-open .pixel-icon{width:17px;height:17px}
+ .meter.hp,.meter.mp{height:17px;font-size:9px}
+ .rail.left{top:29px}
+}
+
+/* V12: remove redundant hero summary and give the equipment grid its height. */
+#gear-panel .gear-grid{flex:1 1 0;min-height:0;gap:3px}
+#gear-panel .paperdoll svg{max-height:none;width:90%;height:90%}
+#gear-panel .gear-footer{flex:none;min-width:0;display:grid;gap:3px;padding:4px;border:1px solid #75613f;border-radius:3px;background:#191813}
+#gear-panel .stats-heading{display:flex;justify-content:space-between;align-items:baseline;gap:3px;min-width:0}
+#gear-panel .stats-heading strong{font: bold 10px Georgia,serif;color:#e7d2aa}
+#gear-panel #hero-source{font:8px/1.1 system-ui;white-space:nowrap}
+#gear-panel #hero-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;font:9px/1.1 system-ui;white-space:normal}
+#gear-panel #hero-stats>span{display:flex;flex-direction:column;min-width:0;text-align:center;gap:1px;padding:2px 1px;border:1px solid #4c422d;border-radius:2px;background:#25231b}
+#gear-panel #hero-stats b{color:#f2d5a0;font-size:11px;font-weight:600;overflow-wrap:anywhere}
+#gear-panel #gear-detail{min-height:0;font:9px/1.2 system-ui;color:#d9c69f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(orientation:landscape) and (max-height:300px){
+ #gear-panel .gear-footer{gap:2px;padding:3px}
+ #gear-panel #hero-stats>span{flex-direction:row;justify-content:center;align-items:baseline;gap:3px;padding:2px 0;font-size:8px}
+ #gear-panel #hero-stats b{font-size:9px}
+}
+@media(orientation:portrait) and (max-width:365px){
+ #gear-panel .stats-heading strong{font-size:9px}
+ #gear-panel #hero-source{font-size:7px}
+ #gear-panel #hero-stats{font-size:8px}
+}
+
+/* V13: independent equipment/stats switch; bag layout is unchanged. */
+#gear-panel #gear-grid[hidden],#gear-panel #hero-stats[hidden],#gear-panel #gear-detail[hidden]{display:none}
+#gear-panel .gear-footer{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px;padding:3px}
+#gear-panel #gear-detail{grid-column:1/-1}
+#gear-panel #stats-toggle{min-height:24px;padding:3px 5px;font:12px Georgia,serif;color:#f1d9ac;background:linear-gradient(#3b3020,#262219);border-color:#9b8151}
+#gear-panel #stats-toggle[aria-pressed=true]{background:#5b492c;border-color:#d0ad68}
+#gear-panel #hero-source{text-align:right}
+#gear-panel #hero-stats{flex:1 1 0;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(6,minmax(0,1fr));gap:3px;font:11px/1.15 system-ui}
+#gear-panel #hero-stats>span{display:flex;flex-direction:row;align-items:center;justify-content:space-between;text-align:left;padding:2px 5px;gap:4px}
+#gear-panel #hero-stats b{font-size:12px;text-align:right;white-space:nowrap}
+@media(orientation:landscape) and (max-height:300px){#gear-panel #stats-toggle{min-height:21px;font-size:11px;padding:2px 4px}#gear-panel #hero-stats{font-size:10px;gap:2px}#gear-panel #hero-stats b{font-size:10px}}
+@media(orientation:portrait) and (max-width:365px){#gear-panel #stats-toggle{font-size:10px}#gear-panel #hero-stats{font-size:9px}#gear-panel #hero-stats b{font-size:10px}}
+
+/* V17.1: optional real browser fullscreen, no extra HUD row. */
+header #fullscreen-toggle{flex:none;display:flex;align-items:center;gap:4px;padding:0 2px;border:0;background:none;box-shadow:none;cursor:pointer;white-space:nowrap}
+#fullscreen-toggle .fullscreen-symbol{font:14px/1 system-ui;color:#eac989}
+#fullscreen-toggle[aria-pressed=true] .fullscreen-symbol{color:#a9d396}
+#fullscreen-launch{z-index:30}
+#fullscreen-launch .dialog-panel{width:min(340px,100%);text-align:center;gap:8px}
+#fullscreen-launch .dialog-actions button{min-height:36px}
+#fullscreen-status{position:fixed;z-index:40;left:50%;bottom:8px;transform:translateX(-50%);max-width:90%;width:max-content;padding:5px 9px;border:1px solid #a78b55;border-radius:4px;background:#191613f5;color:#f0d9ae;font:11px/1.3 system-ui;text-align:center;pointer-events:none}
+#fullscreen-status[hidden]{display:none}
+html:fullscreen,html:fullscreen body{width:100%;height:100%;background:#151713}
+html:fullscreen .overlay{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+/* V18 isolated real-battle workspace; parent fullscreen remains active. */
+#campaign-battle{position:fixed;inset:0;z-index:25;display:flex;flex-direction:column;background:#101010}
+#campaign-battle[hidden]{display:none}
+#campaign-battle .battle-top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:2px 5px;gap:5px;background:#211c15;color:#edcb89;border-bottom:1px solid #8b7045;font:11px Georgia,serif}
+#campaign-battle .battle-top button{padding:2px 6px;font:11px Georgia,serif}
+#campaign-frame{flex:1;min-height:0;width:100%;border:0;background:#101010}
+#campaign-frame[hidden],#campaign-orientation[hidden]{display:none}
+#campaign-orientation{flex:1;min-height:0;display:grid;place-content:center;text-align:center;padding:12px 20px;gap:12px;background:radial-gradient(ellipse at center,#28231b,#101010 75%);color:#e8d2a4}
+#campaign-orientation h2,#campaign-orientation p{margin:0}
+#campaign-orientation p{max-width:310px;font:14px/1.35 system-ui}
+#campaign-orientation button{min-height:44px}
+
+html:fullscreen #campaign-battle{inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.campaign-pin-stars{position:absolute;top:calc(50% + 15px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#ffdc75;font:700 clamp(7px,1.8dvh,10px)/1 Georgia,serif;text-shadow:0 1px 2px #000,0 0 3px #000;z-index:1}
+.campaign-stars{color:#ffdc75;font:700 clamp(15px,4dvh,22px)/1 Georgia,serif;letter-spacing:2px;text-shadow:0 1px 2px #000}
+.campaign-difficulty{display:flex;align-items:center;gap:8px;color:#edce8b;font-size:12px}
+.campaign-difficulty select{min-height:32px;padding:3px 7px;background:#1a110c;border:1px solid #a87a45;color:#ffe1a0;font:inherit;border-radius:3px}
+.campaign-difficulty select:focus-visible{outline:2px solid #f0cb80;outline-offset:2px}
+</style><link rel="stylesheet" href="./theme.css?v=16"><link rel="stylesheet" href="./character.css?v=19"><link rel="stylesheet" href="./merchant.css?v=1"><link rel="stylesheet" href="./atmosphere.css?v=4"><link rel="stylesheet" href="../assets/ui/classic-interface.css?v=1"><link rel="stylesheet" href="../assets/ui/classic-map-markers.css?v=1"><link rel="stylesheet" href="../assets/ui/dialogue-portraits.css?v=ridge-1"><link rel="stylesheet" href="../assets/ui/mobile-dialogue.css?v=1"><link rel="stylesheet" href="../assets/ui/classic-dialogue.css?v=5"><link rel="manifest" href="../manifest.webmanifest"><link rel="stylesheet" href="./map-portraits.css?v=4"><link rel="stylesheet" href="../assets/ui/run-results.css?v=1"><link rel="stylesheet" href="./daily-quests.css?v=6"><style>
+#campaign-save-panel{box-sizing:border-box;width:min(480px,95vw);max-height:calc(100dvh - 16px);overflow:auto;padding:12px;border:1px solid #aa8555;background:#211911;color:#e8d1a6;box-shadow:0 10px 24px #000b}
+#campaign-save-panel h2,#campaign-save-panel p{margin:0}
+#campaign-save-panel .actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:6px}
+#campaign-save-panel button{min-height:44px}
+#campaign-save-panel button[hidden],#modal-saves[hidden]{display:none!important}
+</style><link rel="stylesheet" href="casemates.css?v=1"><link rel="stylesheet" href="swamp.css?v=daily-rail-1">
+<script>{const u=new URL(location.href);if(u.searchParams.get('art')!=='pixel'){u.searchParams.set('art','pixel');history.replaceState(history.state,'',u.href);}document.documentElement.dataset.noctarisArt='pixel';}</script><link rel="stylesheet" href="../assets/pixel/ui/pixel-ui.css?v=5"><style>#ridge-gate[hidden]{display:none!important} #ridge-map-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill} main[data-region="ridge"] .swamp-pin-caption{display:block} main[data-region="ridge"][data-raven="true"] :is([data-extra="garrett"],[data-extra="merchant"]){display:none!important}</style><link rel="stylesheet" href="./quest-map-markers.css?v=quest-rail-2"><style>
+.quest-voice{display:flex;align-items:flex-start;gap:12px;padding:10px 12px;border:1px solid #7d613d;border-radius:4px;background:#1a1713;color:#f1dec0;text-align:left}
+.quest-voice .quest-voice-portrait{flex:0 0 auto;width:clamp(42px,11dvh,56px);margin-top:1px}
+.quest-voice .quest-voice-portrait[data-portrait="ostap"]{background:center/cover no-repeat url("../assets/pixel/ui/portraits/ostap.png");image-rendering:pixelated}
+.quest-voice .quest-voice-portrait[data-portrait="milena"]{background:center/cover no-repeat url("../assets/pixel/ui/portraits/milena.png");image-rendering:pixelated}
+.quest-voice-text{flex:1;min-width:0}
+.quest-voice .quest-voice-name{display:block;color:#eccc89;font-size:1em;font-weight:700}
+.quest-voice .quest-voice-text p{margin:4px 0 0;line-height:1.35}
+.quest-voice+#daily-detail-thanks{margin-top:9px}
+.greenwood-base-label{position:absolute;top:calc(100% + 1px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#f3dfae;background:#242619e8;padding:2px 6px;border-radius:4px;font:700 clamp(9px,1.3vw,12px)/1.1 Georgia,serif;text-shadow:0 1px #20150d}
+/* Garrett's first objective uses a route on the map, not a blocking screen. */
+.garrett-quest-route{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke;pointer-events:none}
+.garrett-quest-route.outline{stroke:#302416;stroke-width:6}
+.garrett-quest-route.line{stroke:#ffcf74;stroke-width:3;stroke-dasharray:6 5}
+#map [data-garrett-objective]{z-index:4}
+#map [data-garrett-objective] .disc{outline:2px solid #ffce75;outline-offset:3px;box-shadow:0 0 12px #f7b34788}
+.garrett-objective-label{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;color:#ffe2a8;background:#292217f5;padding:3px 6px;border:1px solid #b68b49;border-radius:4px;font:700 clamp(9px,1.3vw,12px)/1.1 Georgia,serif}
+html body header #hero-gold{background:none!important;border-color:transparent!important;box-shadow:none!important;outline:none!important}
+header #campaign-inspection-toggle{flex:0 0 auto;min-width:0;font-family:inherit;font-size:clamp(9px,1.8vw,13px);font-weight:700;line-height:1.1;white-space:nowrap;letter-spacing:0}
+header #campaign-inspection-toggle[hidden],#campaign-inspection-badge[hidden]{display:none!important}
+#campaign-inspection-badge{white-space:nowrap;color:#cbe998;font-size:10px;font-weight:700;line-height:1.1}
+header #campaign-inspection-toggle[aria-pressed=true]{color:#e1f3b2;background:#394329;border-color:#96ab6c}
+
+/* Touch targets live in normal flow so their larger hit areas cannot overlap. */
+html body > header{flex:0 0 auto;height:auto;min-height:44px}
+html body > header .head-actions{flex-wrap:wrap;justify-content:flex-end;align-items:center;min-width:0}
+html body > header .head-actions button,
+html body > header .head-actions #hero-open,
+html body > header .head-actions #game-menu-link,
+html body > header #fullscreen-toggle{
+  min-width:44px;min-height:44px;height:44px;
+}
+html body > header .head-actions #game-menu-link{
+  display:inline-flex;align-items:center;justify-content:center;padding-inline:4px;
+}
+html body .selection #open-location,
+html body .rail button:not([hidden]){
+  min-width:44px;min-height:44px;
+}
+html body #region-switcher{min-height:44px!important}
+@media (orientation:portrait){
+  html body > header .head-actions{justify-content:flex-start}
+  html body > header #hero-open{min-width:58px;max-width:76px}
+}
+@media (orientation:landscape) and (max-width:620px){
+  html body > header .head-actions #hero-open{flex:0 0 74px;max-width:74px}
+}
+@media (orientation:portrait) and (max-width:365px){
+  html body > header .head-actions{gap:2px}
+  html body > header .head-actions #hero-open{width:44px;min-width:44px;max-width:44px;padding-inline:1px}
+  html body > header .head-actions #campaign-inspection-toggle{width:44px;min-width:44px;max-width:44px;padding-inline:2px;font-size:9px}
+}
+</style><link rel="stylesheet" href="../assets/ui/map-field-dialogue.css?v=2"></head><body><header><button class="brand" id="fullscreen-toggle" type="button" aria-label="На весь экран" aria-pressed="false" title="На весь экран">NOCTARIS <span aria-hidden="true" class="fullscreen-symbol">⛶</span></button><div class="head-actions"><button id="hero-open" aria-label="Персонаж, экипировка и инвентарь"><span id="hero-portrait" aria-hidden="true" style="display:flex;align-items:center"></span><span class="hero-hud-level"><span id="hero-level">1 ур.</span><span class="meter xp"><i id="xp-fill"></i><span id="xp-value">—</span></span></span></button><span id="hero-gold" title="Золото героя"><img class="map-gold-art" src="../assets/ui/hud-gold.webp" width="19" height="19" alt="Золото:"><span id="hero-gold-value">0</span></span><button id="bag-open" aria-label="Инвентарь" title="Инвентарь">▣</button><button id="campaign-inspection-toggle" type="button" aria-pressed="false" hidden>Осмотр</button><button data-extra="help" aria-label="Справка">⚙</button><a id="game-menu-link" href="../index.html?v=29" id="noctaris-return-menu">Меню</a></div></header>
+<main aria-label="Карта Зеленолесья"><div class="map-caption"><h1 id="region-title">Зеленолесье</h1><span id="progress" class="progress"></span></div><div class="rail left" id="map-left-actions" aria-label="Персонажи и задания"><button data-extra="garrett" aria-label="Гаррет"><span class="symbol"></span><span class="label">Гаррет</span></button><button data-extra="merchant" aria-label="Эдмунд"><span class="symbol">♙</span><span class="label">Торговец</span></button><button data-extra="quests" aria-label="Журнал заданий"><span class="symbol" aria-hidden="true"><svg class="map-journal-book" viewBox="0 0 20 20" fill="none" focusable="false"><path fill="#805d34" stroke="#e0b87c" d="M3 3h12l2 2v12H4a2 2 0 0 1-2-2V5a2 2 0 0 1 1-2Z"/><path stroke="#f4d79a" d="M5 6h9M5 9h9M5 12h6"/><path stroke="#ab854e" d="M3 15h13"/></svg></span><span class="label">Журнал заданий</span></button></div>
+<div class="map-viewport"><div class="map" id="map"><img id="map-art" data-legacy-src="../greenwood_map_background_v1.png?v=4effff15" alt="" draggable="false" hidden><img id="swamp-map-art" data-src="../assets/backgrounds/swamp/map.webp?v=rc3" alt="" draggable="false" hidden><svg class="terrain" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 68 Q20 38 42 59 T76 55 T105 29" fill="none" stroke="#547b79" stroke-width="3.5"/><path d="M4 20 Q25 3 40 18 T72 17 T101 10 M-4 88 Q22 74 40 87 T82 82 T104 93" fill="none" stroke="#657b53" stroke-width=".7" opacity=".5"/></svg><img id="ridge-map-art" data-src="../assets/pixel/maps/storm-ridge.webp" alt="" draggable="false" hidden><svg id="roads" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+</div><div class="rail right" aria-label="Особые локации"><button id="ridge-gate" data-extra="ridge" aria-label="Грозовой Кряж" hidden><span class="symbol">➜</span><span class="label">Кряж</span></button><button data-extra="next" aria-label="Туманные топи"><span class="symbol">➜</span><span class="label">Топи</span></button></div>
+<div class="selection"><div><h2 id="selected-name"></h2><small id="selected-meta"></small></div><button id="open-location" class="primary">Открыть</button></div></main>
+<div class="overlay" id="location-overlay" hidden><section class="detail" id="detail" role="dialog" aria-modal="true" aria-label="Локация"></section></div>
+<div class="overlay" id="overlay" hidden><section id="modal-panel" class="dialog-panel classic-dialogue classic-dialogue-layout" role="dialog" aria-modal="true" aria-labelledby="modal-title"><span id="modal-count" class="classic-dialogue-visually-hidden"></span><button id="modal-close" type="button" aria-label="Закрыть" title="Закрыть">×</button><div class="classic-dialogue-conversation"><h2 id="modal-title"></h2><div id="modal-speaker-row" class="dialogue-speaker-row" hidden><span id="modal-portrait" class="dialogue-portrait" aria-hidden="true" hidden></span><div id="modal-speaker" class="dialog-speaker"></div></div><div id="modal-scroll" class="mobile-dialogue-scroll"><p id="modal-text"></p></div></div><div class="dialog-actions"><button id="modal-prev">Назад</button><button id="modal-reset" hidden>Сбросить демо</button><button id="modal-saves" type="button" hidden>Сохранения</button><button id="modal-next" class="primary">Далее</button><button id="modal-region-action" class="primary" type="button" data-region-action hidden></button><button id="modal-grind" class="primary" hidden>Имитировать победу</button></div></section></div>
+<div id="shared-inventory" role="dialog" aria-modal="true" aria-label="Инвентарь Ноктариса" hidden>
+ <div id="shared-inventory-loading"><span role="status">Открываю инвентарь…</span><button type="button" id="shared-inventory-close">Закрыть</button></div>
+</div>
+<div class="overlay" id="hero-overlay" hidden><div class="hero-dock" id="hero-dock" role="dialog" aria-modal="true" aria-labelledby="hero-title">
+<div class="character-head dialog-top" id="character-head"><strong id="hero-title">Персонаж</strong><span id="hero-identity"></span><span id="hero-source" class="hero-source"></span><button id="hero-close" aria-label="Закрыть персонажа">×</button></div>
+<nav class="character-nav" id="character-nav" aria-label="Разделы персонажа"><button data-character-tab="stats" aria-pressed="false">Характеристики</button><button data-character-tab="gear" aria-pressed="true">Экипировка</button><button data-character-tab="bag" aria-pressed="false">Инвентарь</button></nav>
+<div class="character-columns" id="character-columns" data-tab="gear">
+<section class="hero-panel" id="stats-panel"><div class="dialog-top"><strong>Характеристики</strong><span aria-hidden="true">↕</span></div><div id="hero-stats" class="hero-stats" tabindex="0" aria-label="Характеристики персонажа"></div></section>
+<section class="hero-panel" id="gear-panel"><div class="dialog-top"><strong>Экипировка</strong></div><div id="gear-grid" class="gear-grid"></div><div id="character-xp" class="character-xp"><span id="character-level"></span><div class="character-xp-track"><i id="character-xp-fill"></i><span id="character-xp-value">—</span></div></div></section>
+<section class="hero-panel" id="bag-panel"><div class="dialog-top"><strong>Инвентарь</strong><span id="bag-count"></span></div><div class="hero-tabs bag-categories"><button data-category="all" aria-pressed="true">Все</button><button data-category="weapon" aria-pressed="false" aria-label="Оружие">⚔</button><button data-category="armor" aria-pressed="false" aria-label="Броня">Щит</button><button data-category="accessory" aria-pressed="false" aria-label="Украшения">Кольца</button><button data-category="supplies" aria-pressed="false" aria-label="Расходники">Зелья</button><button data-category="materials" aria-pressed="false" aria-label="Материалы">Мат.</button></div><div class="bag-controls"><input id="bag-search" type="search" placeholder="Поиск предмета" aria-label="Поиск предмета"><select id="bag-sort" aria-label="Сортировка"><option value="default">Все</option><option value="rarity">Редкость</option><option value="name">Название</option></select></div><div id="hero-rows" class="bag-grid" tabindex="0" aria-label="Ячейки рюкзака"></div><div id="character-gold" class="character-gold"></div></section>
+</div>
+<div id="item-popup" class="item-popup" hidden><section class="hero-panel" id="item-panel" role="dialog" aria-modal="true" aria-labelledby="item-popup-title"><div class="dialog-top"><strong id="item-popup-title">Свойства предмета</strong><button id="item-close" aria-label="Закрыть свойства">×</button></div><div id="item-body" tabindex="0" aria-live="polite"></div><div class="item-actions"><button id="item-compare" disabled aria-pressed="false">Сравнить</button><button id="item-action" disabled>Надеть</button><span id="item-action-status" class="hero-source" role="status">Только просмотр</span></div></section></div>
+</div></div>
+<div id="fullscreen-launch" class="overlay" hidden><section class="dialog-panel" role="dialog" aria-modal="true" aria-labelledby="fullscreen-title"><h2 id="fullscreen-title">NOCTARIS · тестирование</h2><p>Открой карту в полноэкранном режиме, как в игре.</p><div class="dialog-actions"><button id="fullscreen-start" class="primary" type="button">На весь экран</button><button id="fullscreen-skip" type="button">Обычный режим</button></div></section></div><div id="fullscreen-status" role="status" hidden></div>
+<section id="campaign-battle" hidden aria-label="Сюжетный бой"><div class="battle-top"><span id="campaign-battle-title">Сюжетный тест</span><span id="campaign-inspection-badge" hidden>Осмотр · бессмертие</span><button id="campaign-abort" type="button">Прервать и вернуться</button></div><div id="campaign-orientation" hidden><h2 tabindex="-1" id="campaign-orientation-heading">Поверни телефон</h2><p>Для боя нужен горизонтальный экран. Поверни телефон, и сражение откроется само. Можно попробовать полный экран.</p><button id="campaign-fullscreen" type="button">⛶ На весь экран</button></div><iframe hidden id="campaign-frame" title="Сюжетное сражение" allow="fullscreen"></iframe></section>
+<div class="overlay" id="campaign-save-overlay" hidden>
+ <section class="dialog-panel" id="campaign-save-panel" role="dialog" aria-modal="true" aria-labelledby="campaign-save-title">
+  <h2 id="campaign-save-title">Сохранения кампании</h2>
+  <p>Новый старт сбросит героя, золото, экипировку, звёзды и задания. Старый прогресс останется в резервной копии на этом устройстве.</p>
+  <p id="campaign-save-status" role="status"></p>
+  <div class="actions">
+   <button id="campaign-save-close" type="button">Закрыть</button>
+   <button id="campaign-save-restore" type="button" hidden>Восстановить копию</button>
+   <button id="campaign-save-reset" type="button" class="primary" hidden>Начать заново</button>
+  </div>
+ </section>
+</div>
+<div class="overlay" id="daily-quests-overlay" hidden>
+ <section id="daily-quests-panel" role="dialog" aria-modal="true" aria-labelledby="daily-quests-title">
+  <div class="daily-head"><span id="daily-garrett-portrait" data-map-portrait="garrett" aria-hidden="true" hidden></span><h2 id="daily-quests-title">Журнал заданий</h2><button id="daily-quests-close" type="button" aria-label="Закрыть задания">×</button></div>
+  <div class="daily-quests-meta"><span id="daily-quests-timer"></span><strong id="daily-quest-slots"></strong></div><div id="daily-quests-list"></div><button id="daily-visit-garrett" type="button" hidden>Поговорить с Гарретом</button><p id="daily-quests-status" role="status"></p>
+ </section>
+ <section id="daily-quest-detail" role="dialog" aria-modal="true" aria-labelledby="daily-detail-title" hidden>
+  <div class="daily-head"><h2 id="daily-detail-title" tabindex="-1"></h2><button id="daily-detail-close" type="button" aria-label="Вернуться к поручениям">×</button></div>
+  <div class="daily-detail-scroll">
+   <div class="quest-voice"><span id="daily-detail-portrait" class="dialogue-portrait quest-voice-portrait" aria-hidden="true" hidden></span><div class="quest-voice-text">
+    <strong class="daily-detail-giver quest-voice-name"></strong>
+    <p id="daily-detail-story"></p>
+   </div></div>
+   <p id="daily-detail-thanks" class="daily-detail-thanks" hidden></p>
+   <h3>Цели задания</h3><p id="daily-detail-goal"></p><p id="daily-detail-place"></p>
+   <h3>Награды</h3>
+   <ul class="daily-detail-rewards">
+    <li><img class="daily-reward-icon" src="../assets/ui/hud-gold.webp" width="32" height="32" alt=""><strong id="daily-detail-gold"></strong></li>
+     <li><strong id="daily-detail-xp"></strong></li>
+    <li><img class="daily-reward-icon" src="../assets/ui/loot-pouch.webp" width="32" height="32" alt=""><strong>Случайная вещь для твоего класса</strong></li>
+   </ul>
+  </div>
+  <p id="daily-detail-status" role="status"></p>
+  <div class="daily-detail-actions"><button id="daily-detail-accept" type="button">Принять</button><button id="daily-detail-cancel" type="button">Отмена</button></div>
+ </section>
+ <section id="daily-quest-reward" role="dialog" aria-modal="true" aria-labelledby="daily-reward-title" hidden>
+  <div class="daily-head"><h2 id="daily-reward-title">Задание выполнено</h2></div>
+  <div class="daily-reward-body">
+   <p id="daily-reward-quest-name"></p>
+   <div class="daily-reward-loot">
+    <div><small>Получен предмет</small><button type="button" class="daily-reward-item" id="daily-reward-item"></button></div>
+    <div class="daily-reward-numbers"><span class="daily-reward-gold"><img class="daily-reward-icon" src="../assets/ui/hud-gold.webp" width="32" height="32" alt="Золото:"><strong id="daily-reward-gold"></strong></span><span id="daily-reward-earned-xp"></span></div>
+   </div>
+   <div id="daily-reward-xp"></div>
+  </div>
+  <div class="daily-detail-actions"><button type="button" id="daily-reward-close">К поручениям</button></div>
+ </section>
+</div><div class="overlay" id="merchant-overlay" hidden><section id="merchant-panel" role="dialog" aria-modal="true" aria-labelledby="merchant-title"><div class="dialog-top"><strong id="merchant-title">Эдмунд · Торговец</strong><button id="merchant-close" aria-label="Закрыть магазин">×</button></div><div class="merchant-summary"><span id="merchant-gold"></span><span id="merchant-refresh"></span></div><nav id="merchant-tabs" aria-label="Разделы магазина"><button data-trade="buy">Купить</button><button data-trade="sell">Продать</button><button data-trade="back">Выкупить</button></nav><div id="merchant-list" tabindex="0"></div><div class="merchant-footer"><span id="merchant-status" role="status"></span><button id="merchant-bulk" hidden>Продать обычные</button></div></section></div><script type="module" src="./preview.mjs?v=greenwood-pilot-1"></script></body></html>

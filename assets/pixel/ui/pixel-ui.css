@@ -1,0 +1,206 @@
+/* Noctaris pixel skin. Presentation only; the original layout, hitboxes, state and scroll remain. */
+html[data-noctaris-art="pixel"] {
+ --px-void:#171521;--px-ink:#211e2a;--px-panel:#2b2633;--px-top:#40343d;--px-edge:#7d614a;
+ --px-muted:#cfc1aa;--px-text:#fff0d6;--px-bright:#f5ca83;--px-bronze:#ad794d;--px-paper:#f0d8a9;
+ --px-line:#483842;--px-hp:#6da85d;--px-mana:#6387bf;--px-rage:#c35a46;--px-xp:#a66cbb;--px-energy:#d6ab51;
+ --px-clipped:polygon(3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px),0 3px,3px 3px);
+ --px-rim:inset 2px 2px #a9855d,inset -2px -2px #392a31,0 0 0 2px #15121b,3px 4px #15121b;
+ --px-slot:inset 2px 2px #15121b,inset -2px -2px #59464b,0 0 0 1px #15121b;
+ --px-depth:inset 2px 2px #5b4652,inset -2px -2px #201926,0 0 0 2px #15121b,3px 4px #15121b;
+ --px-text-shadow:0 1px #15121b,1px 1px #15121b;
+ color-scheme:dark;
+}
+html[data-noctaris-art="pixel"] :is(.combat-gold-art,.gold-pickup-coin,.dialogue-portrait,#daily-garrett-portrait,.corpse-marker-art,img[src*='/pixel/'],.pixel-icon) {
+ image-rendering:pixelated;
+}
+html[data-noctaris-art="pixel"] :is(button,input,select,summary,a):focus-visible {
+ outline:2px solid #fff0ae!important;outline-offset:2px!important;
+}
+html[data-noctaris-art="pixel"] :is(#game-container,#main-menu,main:has(#campaign-battle),body:has(#warrior-look)) input {accent-color:var(--px-bronze)}
+html[data-noctaris-art="pixel"] :is(.menu-kicker,.menu-panel-title,.settings-kicker,#region-title,#modal-title,.dialog-speaker,#canvas-wrap .combat-value,#combat-level,#combat-rank-text,.swamp-pin-caption,button.action-pill) {
+ font-family:ui-monospace,'Cascadia Mono',Consolas,monospace!important;
+ text-shadow:var(--px-text-shadow)!important;
+ letter-spacing:.015em;
+}
+
+html[data-noctaris-art="pixel"] body :is(#main-menu .menu-shell,#main-menu .menu-class-panel,#main-menu .menu-preview,#main-menu .menu-hero-stage,#noctaris-lore-modal .noctaris-codex-wrap,#speed-modal .noctaris-settings-panel,#corpse-loot-modal .corpse-loot-shell,#inventory-modal .inv-panel,#inventory-modal #inv-stats-sheet,#world-map-overlay .map-side-panel,#death-choice-overlay .death-choice-panel,#victory-modal #victory-panel,#random-event-modal .event-panel,#shop-modal,#loot-modal,#boss-reward-modal,#level-complete-modal,#hero-dock,#merchant-panel,#casemates-dialog,#campaign-save-panel,#daily-quests-panel,#daily-quest-detail,.daily-reward-body,#item-panel,.hero-panel,.overlay .selection,.modal .settings-header,.modal .settings-footer,#noctaris-item-tooltip,#combat-passive-tip,#skill-tooltip) {
+ border:2px solid var(--px-edge)!important;
+ border-radius:0!important;
+ background:var(--px-panel)!important;
+ background-image:none!important;
+ box-shadow:var(--px-depth)!important;
+ color:var(--px-text);
+}
+html[data-noctaris-art="pixel"] body :is(.menu-shell,.menu-preview,.menu-class-panel,.menu-hero-stage,.dialog-panel,.hero-panel,#hero-dock,#casemates-dialog,.event-panel,.map-side-panel,#speed-modal .noctaris-settings-panel)::before,
+html[data-noctaris-art="pixel"] body :is(.menu-shell,.menu-preview,.menu-class-panel,.menu-hero-stage,.dialog-panel,.hero-panel,#hero-dock,#casemates-dialog,.event-panel,.map-side-panel,#speed-modal .noctaris-settings-panel)::after {
+ background-image:none!important;
+ border-image:none!important;
+}
+html[data-noctaris-art="pixel"] body :is(.menu-stage-arches,.menu-stage-glow,.menu-stage-pedestal) {
+ background-image:none!important;
+ border-image:none!important;
+ text-shadow:none!important;
+ box-shadow:none!important;
+ border-radius:0!important;
+}
+html[data-noctaris-art="pixel"] body :is(.settings-header,.settings-footer,.noctaris-codex-top,.map-caption,.battle-top,.dialog-top,.inv-panel-header,.inv-bag-footer,.corpse-loot-top,.corpse-loot-footer,.menu-panel-title,.map-locale-plaque,.daily-head,.cas-header) {
+ background:var(--px-top)!important; border-color:var(--px-edge)!important; border-radius:0!important;
+ color:var(--px-bright);box-shadow:inset 0 -2px var(--px-ink)!important;
+}
+html[data-noctaris-art="pixel"] body :is(.map-caption,.battle-top) {box-shadow:var(--px-depth)!important;}
+html[data-noctaris-art="pixel"] body :is(.menu-panel-title,.dialog-top strong,.settings-header h2,.cas-header h2,.daily-head h2) {color:var(--px-bright)!important;}
+
+html[data-noctaris-art="pixel"] body :is(
+ .menu-start-btn,.menu-continue-btn,.noctaris-codex-x,.noctaris-lore-link,.class-card,.settings-action,.settings-close,.speed-option,
+ .inv-close,.inv-panel-close,.inv-details-open,.inv-details-back,.inv-tab,.inv-filters-toggle,.inv-details-info,#inv-stats-toggle,#inv-stats-sheet button,.inv-categories button,
+ .corpse-loot-dismiss,.corpse-loot-footer button,
+ #casemates-dialog button,#casemates-dialog select,.dialog-panel button,.hero-tabs button,.character-nav button,.actions button,#hero-close,.bag-controls input,.bag-controls select,
+ #world-map-overlay button.action-pill,#victory-modal button,#random-event-modal button,#death-choice-overlay button,#shop-modal button,#loot-modal button,#level-complete-modal button,
+ #daily-quests-panel button,#daily-quest-detail button,#merchant-panel button,#item-panel button,#fullscreen-launch button,#landscape-orientation-hint button,
+ #next-btn.radial-next) {
+ border:1px solid var(--px-bronze)!important;
+ border-radius:0!important;
+ background:var(--px-top)!important;
+ background-image:none!important;
+ box-shadow:var(--px-depth)!important;
+ color:var(--px-text)!important;
+ text-shadow:var(--px-text-shadow)!important;
+}
+html[data-noctaris-art="pixel"] body :is(.menu-start-btn,.settings-done,.cas-primary,button.primary,.next.primary,#attack-orbit #next-btn.radial-next):not(:disabled) {
+ background:#634039!important; border-color:#d49d65!important; box-shadow:var(--px-rim)!important;
+}
+html[data-noctaris-art="pixel"] body :is(.class-card,.inv-tab,.inv-categories button,.hero-tabs button,.character-nav button,.merchant-row button)[aria-pressed="true"],
+html[data-noctaris-art="pixel"] body :is(.class-card,.inv-tab,.inv-categories button):is(.selected,.active,.is-active) {
+ background:#644742!important;border-color:var(--px-bright)!important;
+}
+html[data-noctaris-art="pixel"] body :is(.menu-start-btn,.settings-action,.cas-primary,button.primary,.dialog-panel button):active:not(:disabled) {
+ box-shadow:inset 1px 2px var(--px-void),inset -1px -2px #a8775b!important;
+}
+html[data-noctaris-art="pixel"] body :is(.inv-equip-slot,.inv-item-cell,.slot-cell,.gear-slot,.bag-slot,.item-slot,.corpse-loot-icon,.bag-item,.daily-reward-item,.menu-preview-medallion) {
+ border-radius:0!important; box-shadow:var(--px-slot)!important;
+}
+html[data-noctaris-art="pixel"] body :is(.inv-equip-slot,.inv-item-cell,.slot-cell,.gear-slot,.bag-slot,.item-slot,.corpse-loot-icon,.bag-item,.daily-reward-item):not([aria-pressed="true"]):not([data-rarity="legendary"]) {
+ background-color:var(--px-void)!important;
+}
+html[data-noctaris-art="pixel"] body :is(.corpse-loot-entry,.merchant-row,.stat-group,.daily-quest-row,.swamp-journal-entry,.map-card-description,.inventory-meta) {
+ border-radius:0!important;background-color:var(--px-ink)!important;background-image:none!important;
+}
+
+/* Battle HUD: keep action layout and selectors used to signal cast/cooldown. */
+html[data-noctaris-art="pixel"] #canvas-wrap :is(#combat-portrait-frame,#combat-gold-wallet,#combat-level,#combat-rank-bar,#combat-bars .combat-bar,#combat-passives button,#route-bar-track,#mage-cast-bar,#rogue-combo,.enemy-steady,.enemy-windup,.combo-dot) {
+ border-radius:0!important; border-style:solid!important; border-color:var(--px-edge)!important; box-shadow:0 0 0 1px var(--px-void),inset 1px 1px #16131b!important;
+}
+html[data-noctaris-art="pixel"] #canvas-wrap :is(#combat-portrait-frame,#combat-level,#combat-gold-wallet,#combat-bars .combat-bar,#combat-rank-bar,#route-bar-track,.combo-dot) {
+ background-color:var(--px-void)!important;background-image:none!important;
+}
+html[data-noctaris-art="pixel"] #canvas-wrap #combat-level {color:var(--px-bright)!important;}
+html[data-noctaris-art="pixel"] #canvas-wrap :is(#combat-portrait-frame img,.combat-portrait-image,.combat-portrait-fallback) {border-radius:0!important;image-rendering:pixelated;}
+html[data-noctaris-art="pixel"] body :is(#hp-bar,#combat-hp-fill,.meter.hp>i){background:linear-gradient(to bottom,#8ac679 0 27%,#68a956 27% 70%,#467c43 70% 100%)!important;}
+html[data-noctaris-art="pixel"] body :is(#mana-bar,#combat-mana-fill:not([style*="gradient"]),.meter.mp:not([data-rage=true]):not([data-energy=true])>i){background:linear-gradient(to bottom,#85a8da 0 27%,#607fc2 27% 70%,#3a5385 70% 100%)!important;}
+html[data-noctaris-art="pixel"] body :is(#combat-status-panel[data-resource="rage"] #combat-mana-fill,#combat-mana-fill[style*="255, 178, 77"],.meter.mp[data-rage=true]>i,#mana-bar[data-rage=true]){background:linear-gradient(to bottom,#f28163 0 27%,#c45445 27% 70%,#8c352f 70% 100%)!important;}
+html[data-noctaris-art="pixel"] body :is(#combat-status-panel[data-resource="energy"] #combat-mana-fill,#combat-mana-fill[style*="241, 215, 130"],.meter.mp[data-energy=true]>i,#mana-bar[data-energy=true]){background:linear-gradient(to bottom,#f4cf7a 0 27%,#d79f4c 27% 70%,#986539 70% 100%)!important;}
+html[data-noctaris-art="pixel"] body :is(#xp-bar,#combat-rank-fill,.meter.xp>i,.character-xp-track i){background:linear-gradient(to bottom,#bc8ccd 0 27%,#a16ab4 27% 70%,#705086 70% 100%)!important;}
+html[data-noctaris-art="pixel"] #canvas-wrap :is(#combat-bars .combat-bar,#combat-rank-bar) :is(.bar-value,.combat-bar-value,.combat-bar-text) {
+ color:#fff9e5;text-shadow:0 1px #111,1px 0 #111,-1px 0 #111;
+}
+html[data-noctaris-art="pixel"] #canvas-wrap #corpse-loot-marker .corpse-marker-art{background-image:url('loot.png')!important;filter:none!important;}
+html[data-noctaris-art="pixel"] body #canvas-wrap #hud-top-actions > :is(#inventory-btn,#battle-lore-btn,#speed-settings-btn)::before {
+ background-image:url('menu-atlas.png')!important;
+ box-shadow:0 0 0 1px var(--px-void),2px 2px var(--px-void)!important;
+ border:1px solid var(--px-bronze)!important;border-radius:0!important;image-rendering:pixelated;clip-path:var(--px-clipped);
+}
+html[data-noctaris-art="pixel"] #canvas-wrap :is(#attack-orbit,#support-orbit) :is(button.radial-small,button.radial-main:not(#next-btn)):not([data-skill-name],.skill-btn,:has(.warrior-skill-art,.mage-spell-art,.rogue-skill-icon)) {
+ border-radius:4px!important;
+ box-shadow:inset 0 0 0 1px #352731,0 0 0 2px #171521,2px 3px #171521!important;
+ background-color:#332c34!important;background-image:none!important;
+}
+html[data-noctaris-art="pixel"] #canvas-wrap :is(#attack-orbit,#support-orbit) :is(button.radial-small,button.radial-main):not([data-skill-name],.skill-btn,:has(.warrior-skill-art,.mage-spell-art,.rogue-skill-icon)) .skill-cooldown-overlay {
+ border-radius:2px!important;background-color:#211e2ad4;
+}
+html[data-noctaris-art="pixel"] #canvas-wrap :is(button[data-personal-cooldown],button[data-warrior-gcd]) {
+ --px-active-state:1;
+}
+html[data-noctaris-art="pixel"] #canvas-wrap :is(button.skill-buffered,[data-focus] .filled) {outline:2px solid var(--px-bright)!important;}
+/* Spell and ability artwork stays on the original game atlases in both modes. */
+html[data-noctaris-art="pixel"] #rogue-combo>i{clip-path:none!important;background:transparent center / contain no-repeat!important;box-shadow:none!important;image-rendering:pixelated;background-image:url('combo-empty.png')!important;}
+html[data-noctaris-art="pixel"] #rogue-combo>i.filled{background-color:transparent!important;background-image:url('combo-full.png')!important;}
+
+html[data-noctaris-art="pixel"] body :is(.node .label,.swamp-pin-caption,.selection,.select-card,.map-tooltip) {
+ color:var(--px-text)!important;text-shadow:var(--px-text-shadow)!important;
+}
+html[data-noctaris-art="pixel"] body :is(.daily-detail-scroll,#modal-scroll,.mobile-dialogue-scroll) {border-radius:0!important;}
+html[data-noctaris-art="pixel"] body .daily-detail-scroll {
+ color:#2c2633!important;border-color:#9a7859!important;
+ background:var(--px-paper)!important;background-image:none!important;
+ box-shadow:inset 2px 2px #f8e7c1,inset -2px -2px #ba9a73!important;
+}
+html[data-noctaris-art="pixel"] body #overlay>#modal-panel.classic-dialogue,
+html[data-noctaris-art="pixel"] body #greenwood-final-dialogue.classic-dialogue[open],
+html[data-noctaris-art="pixel"] body #random-event-modal>.event-panel.classic-dialogue {
+ --dialogue-painted:none;
+ border:2px solid #a67c55!important;border-radius:0!important;
+ background:#332733!important;background-image:none!important;box-shadow:var(--px-rim)!important;
+}
+html[data-noctaris-art="pixel"] body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue::before,
+html[data-noctaris-art="pixel"] body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue::after {background:none!important;border-image:none!important;}
+html[data-noctaris-art="pixel"] body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue :is(.dialogue-portrait,.dialogue-portrait::before) {
+ border-radius:0!important;
+}
+html[data-noctaris-art="pixel"] body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue .dialogue-portrait::before,
+html[data-noctaris-art="pixel"] body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open]).classic-dialogue .dialogue-portrait::after {
+ background:none!important;animation:none!important;
+}
+html[data-noctaris-art="pixel"] body :is(#overlay>#modal-panel,#greenwood-final-dialogue[open],#random-event-modal).classic-dialogue :is(.classic-dialogue-conversation,.mobile-dialogue-scroll,#modal-text) {
+ color:var(--px-text)!important;
+}
+html[data-noctaris-art="pixel"] body :is(#overlay>#modal-panel,#greenwood-final-dialogue,#random-event-modal>.event-panel).classic-dialogue :is(#modal-prev,#modal-next,#modal-close,#greenwood-dialogue-next,#greenwood-dialogue-prev,#greenwood-dialogue-close,button) {
+ background:var(--px-top)!important; background-image:none!important;
+ border:1px solid var(--px-bronze)!important; border-radius:0!important;
+ box-shadow:var(--px-depth)!important;color:var(--px-text)!important;
+}
+html[data-noctaris-art="pixel"] body #overlay #modal-panel[data-dialogue-clue] #modal-text {
+ border-color:var(--px-bronze)!important;
+ background:#4d3536 url('book.png') 8px center / 24px no-repeat!important;
+ color:var(--px-bright)!important;image-rendering:pixelated;
+}
+
+/* Owner launcher: no layout changes or extra controls. */
+html[data-noctaris-art="pixel"] body:has(#warrior-look) main {
+ border:2px solid var(--px-edge)!important; border-radius:0!important;
+ background:#2c2632ed!important; box-shadow:var(--px-rim)!important; color:var(--px-text);
+}
+html[data-noctaris-art="pixel"] body:has(#warrior-look) h1 {
+ color:var(--px-bright)!important;
+ font-family:ui-monospace,'Cascadia Mono',Consolas,monospace!important;
+ text-shadow:3px 4px #15121b;
+}
+html[data-noctaris-art="pixel"] body:has(#warrior-look) :is(#warrior-look,button[data-go]) {
+ background:var(--px-top)!important;color:var(--px-text)!important;border:1px solid var(--px-bronze)!important;
+ border-radius:0!important;box-shadow:var(--px-depth)!important;
+}
+html[data-noctaris-art="pixel"] body:has(#warrior-look) button[data-go] span {color:var(--px-muted)!important;}
+@media (prefers-reduced-motion:reduce) {
+ html[data-noctaris-art="pixel"] :is(.combat-gold-art,.dialogue-portrait::after) {animation:none!important;}
+}
+@media (forced-colors:active) {
+ html[data-noctaris-art="pixel"] :is(button,input,select,summary,a):focus-visible {outline:2px solid Highlight!important;}
+}
+
+html[data-noctaris-art="pixel"] body :is(.dialogue-portrait:not([data-portrait="hero"]),#daily-garrett-portrait) {
+ border:1px solid var(--px-bronze)!important;
+ border-radius:0!important;
+ background-size:cover!important;background-position:center center!important;background-repeat:no-repeat!important;
+ image-rendering:pixelated;box-shadow:0 0 0 1px #15121b!important;
+}
+html[data-noctaris-art="pixel"] body .dialogue-portrait[data-portrait="garrett"],html[data-noctaris-art="pixel"] body #daily-garrett-portrait{background-image:url("portraits/garrett.png")!important;}
+html[data-noctaris-art="pixel"] body .dialogue-portrait[data-portrait="thomas"]{background-image:url("portraits/thomas.png")!important;}
+html[data-noctaris-art="pixel"] body .dialogue-portrait[data-portrait="marta"]{background-image:url("portraits/marta.png")!important;}
+html[data-noctaris-art="pixel"] body .dialogue-portrait[data-portrait="varren"]{background-image:url("portraits/varren.png")!important;}
+html[data-noctaris-art="pixel"] body .dialogue-portrait[data-portrait="reynard"]{background-image:url("portraits/reynard.png")!important;}
+html[data-noctaris-art="pixel"] body .dialogue-portrait[data-portrait="edmund"]{background-image:url("portraits/edmund.png")!important;}
+html[data-noctaris-art="pixel"] body .dialogue-portrait[data-portrait="ostap"]{background-image:url("portraits/ostap.png")!important;}
+html[data-noctaris-art="pixel"] body .dialogue-portrait[data-portrait="milena"]{background-image:url("portraits/milena.png")!important;}
+html[data-noctaris-art="pixel"] body .dialogue-portrait[data-portrait="mara"]{background-image:url("portraits/mara.png")!important;}
+html[data-noctaris-art="pixel"] body #main-menu .class-card-art {border-radius:0!important;background:#211e2a!important;}
+html[data-noctaris-art="pixel"] body #main-menu :is(.menu-stage-arches,.menu-stage-glow,.menu-stage-pedestal) {display:none;}
+html[data-noctaris-art="pixel"] body :is(.classic-dialogue-layout .classic-dialogue-conversation:has(.dialogue-portrait:not([hidden]))::after,#overlay>#modal-panel.classic-dialogue-layout::after) {border-image:none!important;}

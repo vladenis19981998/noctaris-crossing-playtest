@@ -1,0 +1,95 @@
+/* V17 functional wireframe. Character workspace deliberately uses CSS and text only.
+   V15 art remains on the map and other windows. No new PNG, no gameplay changes. */
+#hero-overlay{background:#080909c9;padding:0;display:flex;align-items:center;justify-content:center}
+#hero-overlay[hidden],#item-popup[hidden]{display:none}
+#hero-dock{position:absolute;inset:4px;max-width:none;width:auto;height:auto;display:flex;flex-direction:column;gap:5px;padding:6px;background:#171717;border:1px solid #a89473;border-radius:5px;box-shadow:0 4px 16px #000;pointer-events:auto;min-width:0;min-height:0}
+#hero-dock .character-head{flex:none;min-height:26px;display:flex;align-items:center;gap:6px;padding:1px 4px}
+#hero-dock .character-head strong{font-size:16px;white-space:nowrap}
+#hero-identity{font:11px Georgia,serif;color:#f3d7a0;margin-left:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hero-dock .character-head .hero-source{font-size:9px;white-space:nowrap}
+#hero-dock .character-head button{width:25px;height:25px;flex:none}
+.character-nav{display:none;gap:4px;flex:none}
+.character-nav button{flex:1;min-width:0;font:11px Georgia,serif;padding:5px 2px}
+.character-columns{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:minmax(0,0.72fr) minmax(0,1.12fr) minmax(0,1.16fr);gap:5px}
+#hero-dock .character-columns .hero-panel{width:auto;max-width:none;min-height:0;min-width:0;height:100%;padding:5px;gap:4px}
+#hero-dock .hero-panel .dialog-top{flex:none;min-height:18px;gap:2px;padding:1px 3px;font-size:13px;white-space:nowrap}
+#hero-dock .hero-panel .dialog-top strong{overflow:hidden;text-overflow:ellipsis}
+#bag-count{font:9px system-ui;white-space:nowrap}
+#stats-panel #hero-stats{flex:1 1 0;min-height:0;display:block;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a68a54 #222}
+#stats-panel #hero-stats>span{display:flex;justify-content:space-between;align-items:center;gap:3px;padding:4px 3px;min-height:22px;border-bottom:1px solid #4c4438;font:11px/1.15 Georgia,serif}
+#stats-panel #hero-stats b{font-size:11px;text-align:right;white-space:nowrap;color:#f3d7a0}
+.stat-group{font:bold 11px Georgia,serif;color:#f0cc89;background:#3b3021;padding:4px 3px;margin:2px 0}
+#gear-panel .gear-grid{flex:1 1 0;min-height:0;grid-template-columns:minmax(0,1fr) minmax(0,2.8fr) minmax(0,1fr);grid-template-rows:repeat(6,minmax(0,1fr));gap:3px}
+#gear-panel .paperdoll{grid-column:2;grid-row:1/7;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:1px dashed #746b5d;background:radial-gradient(ellipse at 50% 80%,#3c352c,#1c1b1a 70%)}
+#gear-panel .paperdoll svg{max-height:none;min-height:0;flex:1;width:90%;height:0;fill:#4e4b46;stroke:#a09076}
+#gear-panel .paperdoll small{font:9px Georgia,serif;color:#c6b69a;text-align:center;padding:2px}
+#hero-dock .character-xp{flex:none;display:flex;gap:4px;align-items:center;color:#edcd92;font:10px Georgia,serif;white-space:nowrap}
+.character-xp-track{flex:1;position:relative;height:14px;min-width:0;border:1px solid #8f7956;background:#151515;border-radius:3px;overflow:hidden;text-align:center}
+.character-xp-track i{position:absolute;inset:0 auto 0 0;background:linear-gradient(#ad7bde,#603f8b);width:0}
+.character-xp-track span{position:relative;font-size:9px;line-height:12px;color:#fff3df}
+#hero-dock .bag-categories{flex:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+#hero-dock .bag-categories button{min-width:0;min-height:24px;padding:2px 0;font:clamp(8px,1.3vw,12px) Georgia,serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hero-dock .bag-controls{flex:none;display:flex;gap:3px;min-width:0}
+#hero-dock .bag-controls input,#hero-dock .bag-controls select{min-width:0;font:10px Georgia,serif;color:#ead9b5;background:#171717;border:1px solid #8f7956;border-radius:3px;padding:3px}
+#hero-dock .bag-controls input{flex:1;width:0}
+#hero-dock .bag-controls select{max-width:43%}
+#hero-dock #hero-rows{flex:1 1 0;min-height:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:clamp(24px,8vh,54px);align-content:start;gap:3px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a68a54 #222}
+#hero-dock .slot-cell{min-width:0;min-height:0}
+#hero-dock .slot-cell .slot-glyph{font-size:clamp(12px,2.3vw,24px)}
+#hero-dock .character-gold{flex:none;font:11px Georgia,serif;color:#f4d38a;padding:2px;border-top:1px solid #74674d}
+#item-popup{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:7px;background:#080808b5}
+#hero-dock #item-panel{width:min(300px,95%);max-height:100%;height:min(330px,100%);padding:7px;gap:5px;min-height:0;min-width:0}
+#item-body{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#a68a54 #222;font:12px/1.25 Georgia,serif;overflow-wrap:anywhere}
+#item-body .item-empty{padding:10px 4px;text-align:center;color:#bfb6a3}
+#item-body h3{font-size:15px;color:#efd5a0;margin:3px 0}
+#item-body .item-meta{font-size:11px;color:#beb5a6;margin:3px 0 6px}
+#item-body .item-line{display:flex;justify-content:space-between;gap:4px;border-top:1px solid #554b3d;padding:4px 1px;font-size:12px}
+#item-body .positive{color:#a7d58e}#item-body .negative{color:#f0988d}
+#item-body h3[data-rarity=epic]{color:#d68aff}
+#item-body h3[data-rarity=rare]{color:#79b8f2}#item-body h3[data-rarity=legendary]{color:#ffd06c}
+#item-panel .item-actions{display:flex;flex-wrap:wrap;gap:3px;flex:none}
+#item-panel .item-actions button{flex:1;min-height:24px;font:12px Georgia,serif;padding:2px}
+#item-panel .item-actions .hero-source{flex:1 1 100%;text-align:center;font-size:9px}
+/* Explicit CSS-only placeholders even if V15 art is enabled elsewhere. */
+html.ref-skin #hero-dock,html.ref-skin #hero-dock .hero-panel{background:#202020;border:1px solid #96846a;box-shadow:none}
+html.ref-skin #hero-dock .hero-panel::before,html.ref-skin #hero-dock .hero-panel::after,html.ref-skin #hero-dock .dialog-top strong::before,#hero-dock .hero-panel::before,#hero-dock .hero-panel::after{display:none}
+html.ref-skin #hero-dock .dialog-top, #hero-dock .dialog-top{background:#30271e;border-bottom:1px solid #8d785a;box-shadow:none}
+html.ref-skin #hero-dock button,#hero-dock button{border-image:none;background:#2b2925;border:1px solid #99866a;box-shadow:none;color:#f2dfb9;text-shadow:none}
+html.ref-skin #hero-dock button[aria-pressed=true],#hero-dock button[aria-pressed=true]{background:#6b301f;border-color:#d6a961}
+html.ref-skin #hero-dock .slot-cell,#hero-dock .slot-cell{background:#18191a;border:1px solid #736653;box-shadow:none;border-radius:4px;opacity:1}
+html.ref-skin #hero-dock .slot-cell.empty,#hero-dock .slot-cell.empty{border-style:dashed;border-color:#615a50}
+html.ref-skin #hero-dock .slot-cell[data-rarity=rare],#hero-dock .slot-cell[data-rarity=rare]{border-color:#78afe5}
+html.ref-skin #hero-dock .slot-cell[data-rarity=epic],#hero-dock .slot-cell[data-rarity=epic]{border-color:#c477e6}
+html.ref-skin #hero-dock .slot-cell[data-rarity=legendary],#hero-dock .slot-cell[data-rarity=legendary]{border-color:#edbd68}
+html.ref-skin #hero-dock .slot-cell[data-rarity=uncommon],#hero-dock .slot-cell[data-rarity=uncommon]{border-color:#84b96b}
+html.ref-skin #hero-dock .slot-cell[aria-pressed=true],#hero-dock .slot-cell[aria-pressed=true]{outline:1px solid #ffe2a1;outline-offset:-2px}
+html.ref-skin #hero-dock .slot-glyph,#hero-dock .slot-glyph{background:none;color:#ddc6a2;filter:none}
+html.ref-skin #hero-dock #hero-close,html.ref-skin #hero-dock #item-close,#hero-dock #hero-close,#hero-dock #item-close{background:#672b20;color:#ffdaa2;border-image:none}
+#hero-dock button:disabled{opacity:.45}
+@media(orientation:landscape) and (max-height:300px){
+ #hero-dock{gap:3px;padding:4px}
+ #hero-dock .character-head{min-height:22px}
+ #hero-dock .character-head strong{font-size:14px}
+ #hero-dock .character-head button{height:21px;width:21px}
+ #hero-dock .character-columns .hero-panel{padding:4px;gap:3px}
+ #hero-dock .hero-panel .dialog-top{font-size:11px;min-height:15px}
+ #hero-dock .bag-categories button{min-height:20px}
+ #hero-dock .bag-controls input,#hero-dock .bag-controls select{padding:2px;font-size:9px}
+ #stats-panel #hero-stats>span{font-size:10px;min-height:18px;padding:2px}
+ #stats-panel #hero-stats b{font-size:10px}
+ .stat-group{font-size:10px;padding:3px}
+}
+@media(orientation:portrait),(max-width:600px){
+ .character-nav{display:flex}
+ .character-columns{display:flex}
+ #hero-dock .character-columns .hero-panel{width:100%;flex:1}
+ .character-columns[data-tab=stats] #gear-panel,.character-columns[data-tab=stats] #bag-panel,
+ .character-columns[data-tab=gear] #stats-panel,.character-columns[data-tab=gear] #bag-panel,
+ .character-columns[data-tab=bag] #stats-panel,.character-columns[data-tab=bag] #gear-panel{display:none}
+ #hero-dock .slot-cell .slot-glyph{font-size:23px}
+ #hero-dock #hero-rows{grid-auto-rows:clamp(36px,8vh,64px)}
+}
+
+#hero-dock .slot-cell .noctaris-empty-slot{display:block;width:100%;height:100%;pointer-events:none}
+#hero-dock .slot-glyph:has(.noctaris-empty-slot){position:absolute;inset:11%;opacity:.84}
+#hero-dock #item-body .slot-cell>.noctaris-empty-slot{width:78%;height:78%;opacity:.84}

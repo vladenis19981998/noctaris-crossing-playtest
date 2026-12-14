@@ -1,0 +1,631 @@
+{
+  "version": 1,
+  "style": "starter-warrior-hd",
+  "sourceAtlasSha256": "2d7d958914f63f3a4a6ea2c61796168554750003fbc9058105481395e69bcc9f",
+  "fw": 384,
+  "fh": 304,
+  "pivotX": 192,
+  "pivotY": 272,
+  "facing": "right",
+  "scale": 0.856,
+  "frameCount": 147,
+  "clips": {
+    "idle": {
+      "file": "lion-v1-idle.webp",
+      "sha256": "883f227c51349ffffd71a5fe8ae6538286d73fd968b46a389a32cfaed3b78b9d",
+      "width": 1536,
+      "height": 608,
+      "frames": 6,
+      "cols": 4,
+      "fps": 10,
+      "loop": true,
+      "relScale": 1,
+      "frameDurations": [
+        300,
+        260,
+        380,
+        270,
+        260,
+        450
+      ]
+    },
+    "walk": {
+      "file": "lion-v2-walk.webp",
+      "sha256": "2c87171a311e92066d9e8921aa2e4b592e7302ab308245572a018f0e97f7b544",
+      "width": 1536,
+      "height": 608,
+      "frames": 8,
+      "cols": 4,
+      "fps": 10,
+      "loop": true,
+      "relScale": 1,
+      "frameDurations": [
+        110,
+        90,
+        90,
+        110,
+        110,
+        90,
+        90,
+        110
+      ]
+    },
+    "run": {
+      "file": "lion-v1-run.webp",
+      "sha256": "1e08a9d757af7cc8128f745a6ce134ffa14fab13590036f0be5f22a8620dfd70",
+      "width": 1536,
+      "height": 608,
+      "frames": 8,
+      "cols": 4,
+      "fps": 14,
+      "loop": true,
+      "relScale": 1
+    },
+    "attack": {
+      "file": "lion-basic-attack-aligned.webp",
+      "sha256": "75dd402560a58f25dad639b52a5bb58ef9f92729c05ad71aa4fea43a9670e73f",
+      "width": 1536,
+      "height": 608,
+      "frames": 8,
+      "cols": 4,
+      "fps": 14,
+      "loop": false,
+      "relScale": 1,
+      "offsets": [
+        [
+          81,
+          63.5
+        ],
+        [
+          81.5,
+          63.5
+        ],
+        [
+          81,
+          63.5
+        ],
+        [
+          81.5,
+          63.5
+        ],
+        [
+          81,
+          65
+        ],
+        [
+          81.5,
+          65
+        ],
+        [
+          81,
+          65
+        ],
+        [
+          81.5,
+          65
+        ]
+      ],
+      "hitFrame": 4,
+      "referenceTrail": {
+        "duration": 90,
+        "layers": [
+          [
+            [
+              295.21,
+              102.34
+            ],
+            [
+              330.99,
+              145.46
+            ],
+            [
+              297.96,
+              182.16
+            ],
+            [
+              324.57,
+              150.05
+            ],
+            [
+              295.21,
+              102.34
+            ]
+          ],
+          [
+            [
+              282.37,
+              123.44
+            ],
+            [
+              308.97,
+              151.88
+            ],
+            [
+              283.28,
+              178.49
+            ],
+            [
+              302.55,
+              153.72
+            ],
+            [
+              282.37,
+              123.44
+            ]
+          ],
+          [
+            [
+              267.69,
+              141.79
+            ],
+            [
+              288.79,
+              162.89
+            ],
+            [
+              270.44,
+              174.82
+            ],
+            [
+              281.45,
+              161.06
+            ],
+            [
+              267.69,
+              141.79
+            ]
+          ]
+        ]
+      },
+      "frameDurations": [
+        71.42857142857143,
+        71.42857142857143,
+        71.42857142857143,
+        71.42857142857143,
+        71.42857142857143,
+        71.42857142857143,
+        71.42857142857143,
+        71.42857142857143
+      ]
+    },
+    "heavy_attack": {
+      "file": "lion-heavy-leap-v1.webp",
+      "sha256": "54d9143fc8e1ee1d0a108b3a2fbbb9b27c02458c18c93cb9dbbe00755dd14923",
+      "width": 1536,
+      "height": 1824,
+      "frames": 12,
+      "cols": 4,
+      "fps": 12,
+      "loop": false,
+      "relScale": 1,
+      "frameDurations": [
+        30,
+        48,
+        53,
+        55,
+        61,
+        83,
+        100,
+        78,
+        100,
+        100,
+        115,
+        97
+      ],
+      "hitFrame": 7,
+      "referenceTrail": {
+        "duration": 90,
+        "layers": [
+          [
+            [
+              252,
+              83
+            ],
+            [
+              330,
+              115
+            ],
+            [
+              289,
+              265
+            ],
+            [
+              311,
+              157
+            ],
+            [
+              252,
+              83
+            ]
+          ]
+        ]
+      },
+      "fxRowOffset": 912
+    },
+    "block": {
+      "file": "lion-block-reference-v1.webp",
+      "sha256": "5c1d5606a4905a060c68d24923c34db1c1d745207ae61f0eb2a45323ed7814e3",
+      "width": 1536,
+      "height": 1824,
+      "frames": 12,
+      "cols": 4,
+      "fps": 12,
+      "loop": false,
+      "relScale": 1,
+      "fxRowOffset": 912,
+      "frameDurations": [
+        60,
+        60,
+        55,
+        50,
+        45,
+        34,
+        40,
+        58,
+        43,
+        38,
+        80,
+        80
+      ]
+    },
+    "hurt": {
+      "file": "lion-v1-hurt.webp",
+      "sha256": "0bde3dfc97c81fa4eb03f53b12cbb277672f5cc946891f985656fefab3266a8e",
+      "width": 1536,
+      "height": 304,
+      "frames": 4,
+      "cols": 4,
+      "fps": 11.764705882352942,
+      "loop": false,
+      "relScale": 1,
+      "frameDurations": [
+        60,
+        120,
+        90,
+        70
+      ]
+    },
+    "dead": {
+      "file": "lion-v1-dead.webp",
+      "sha256": "f89582b685fad0fc0447de2e4feac7ee27a3bbe5979640ac22b5776eef0c64ad",
+      "width": 1536,
+      "height": 608,
+      "frames": 6,
+      "cols": 4,
+      "fps": 10,
+      "loop": false,
+      "relScale": 1,
+      "holdLastFrame": true
+    },
+    "loot": {
+      "file": "lion-v1-loot.webp",
+      "sha256": "186541d01bb99299ec2c5fb546f5c0ebf246719266880909949756cef3a0c8ac",
+      "width": 1536,
+      "height": 608,
+      "frames": 8,
+      "cols": 4,
+      "fps": 9.30232558139535,
+      "loop": false,
+      "relScale": 1,
+      "frameDurations": [
+        90,
+        100,
+        110,
+        130,
+        130,
+        120,
+        100,
+        80
+      ],
+      "collectFrame": 5
+    },
+    "use_potion": {
+      "file": "lion-v1-use_potion.webp",
+      "sha256": "85337018700a4938be6cc0739e3fc33f49c3063bc2995123c723b7fbed83f348",
+      "width": 1536,
+      "height": 608,
+      "frames": 8,
+      "cols": 4,
+      "fps": 8,
+      "loop": false,
+      "relScale": 1,
+      "frameDurations": [
+        90,
+        100,
+        110,
+        120,
+        220,
+        160,
+        110,
+        90
+      ],
+      "healFrame": 5
+    },
+    "battle_cry": {
+      "file": "lion-v1-battle_cry.webp",
+      "sha256": "d5dbfbf6ebbaae73a4dc179f0a2d38c56332c40191fd4f6a2222dbb88bda68b9",
+      "width": 1536,
+      "height": 608,
+      "frames": 8,
+      "cols": 4,
+      "fps": 8,
+      "loop": false,
+      "relScale": 1,
+      "offsets": [
+        [
+          81,
+          77.5
+        ],
+        [
+          81.5,
+          77.5
+        ],
+        [
+          81,
+          77.5
+        ],
+        [
+          81.5,
+          77.5
+        ],
+        [
+          81,
+          77.5
+        ],
+        [
+          81.5,
+          77.5
+        ],
+        [
+          81,
+          77.5
+        ],
+        [
+          81.5,
+          77.5
+        ]
+      ],
+      "frameDurations": [
+        90,
+        100,
+        110,
+        130,
+        180,
+        160,
+        130,
+        100
+      ],
+      "activationFrame": 5
+    },
+    "stun": {
+      "file": "lion-v1-stun.webp",
+      "sha256": "177f3b09ac9b43a3009108daf0ece8e25a8072bd349b7d379a85bcef688e7bc7",
+      "width": 1536,
+      "height": 608,
+      "frames": 6,
+      "cols": 4,
+      "fps": 5,
+      "loop": true,
+      "relScale": 1,
+      "frameDurations": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ]
+    },
+    "shield_bash": {
+      "file": "lion-v1-shield_bash.webp",
+      "sha256": "1fe64fdb16c9c5adb13702606c77659aa7b9802e6e8d363046b5b2ed8aa490f9",
+      "width": 1536,
+      "height": 608,
+      "frames": 8,
+      "cols": 4,
+      "fps": 10,
+      "loop": false,
+      "relScale": 1,
+      "offsets": [
+        [
+          81,
+          62.5
+        ],
+        [
+          81.5,
+          62.5
+        ],
+        [
+          81,
+          62.5
+        ],
+        [
+          81.5,
+          62.5
+        ],
+        [
+          81,
+          62.5
+        ],
+        [
+          81.5,
+          62.5
+        ],
+        [
+          81,
+          62.5
+        ],
+        [
+          81.5,
+          62.5
+        ]
+      ],
+      "frameDurations": [
+        80,
+        100,
+        120,
+        70,
+        100,
+        120,
+        110,
+        100
+      ],
+      "hitFrame": 4
+    },
+    "shield_wave": {
+      "file": "lion-shield-wave-gold-v1.webp",
+      "sha256": "b11c2556cf6d2e2f6ae0f844657aa34b5dc07528d67030d83717740bd9e2f408",
+      "width": 1536,
+      "height": 1824,
+      "frames": 12,
+      "cols": 4,
+      "fps": 12,
+      "loop": false,
+      "relScale": 1,
+      "frameDurations": [
+        120,
+        116,
+        124,
+        110,
+        90,
+        90,
+        90,
+        90,
+        90,
+        80,
+        60,
+        40
+      ],
+      "hitFrame": 4,
+      "liveWave": {
+        "offsetY": 912,
+        "shieldTipX": 290
+      }
+    },
+    "combo_heavy": {
+      "file": "lion-wide-onslaught.webp",
+      "sha256": "132f3fe1f682c2e67c00c5dd962aa40735ddd5f11488e8677f07277c52092e96",
+      "width": 2240,
+      "height": 1824,
+      "fw": 448,
+      "fh": 304,
+      "pivotX": 224,
+      "pivotY": 272,
+      "frames": 15,
+      "cols": 5,
+      "fps": 9.404388714733543,
+      "loop": false,
+      "relScale": 1,
+      "frameDurations": [
+        80,
+        155,
+        88,
+        62,
+        80,
+        110,
+        111,
+        64,
+        85,
+        200,
+        125,
+        115,
+        55,
+        130,
+        135
+      ],
+      "hitFrame": 11,
+      "fxRowOffset": 912,
+      "contactFrames": [
+        3,
+        8,
+        11
+      ]
+    },
+    "dash": {
+      "file": "lion-warrior-dash-v1.webp",
+      "sha256": "0cf24c67f7c62cbb42bb271cbfd30c1a9e2a9d54cb42396304371550da726f4c",
+      "width": 1536,
+      "height": 1824,
+      "frames": 12,
+      "cols": 4,
+      "fps": 12.5,
+      "loop": false,
+      "relScale": 1,
+      "frameDurations": [
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80,
+        80
+      ],
+      "fxRowOffset": 912
+    },
+    "parry_legacy": {
+      "file": "lion-v1-block.webp",
+      "sha256": "167636d7d75987f064f895f9c32159de9ae49409f27952a9bc8d501473555b97",
+      "width": 1536,
+      "height": 608,
+      "frames": 6,
+      "cols": 4,
+      "fps": 12,
+      "loop": false,
+      "relScale": 1
+    }
+  },
+  "aliases": {
+    "attack1": "attack",
+    "attack2": "heavy_attack",
+    "attack3": "attack",
+    "start_walk": {
+      "from": "walk",
+      "sequence": [
+        0,
+        1,
+        2
+      ]
+    },
+    "stop_walk": {
+      "from": "walk",
+      "sequence": [
+        6,
+        7,
+        0
+      ]
+    },
+    "parry": "parry_legacy",
+    "use": {
+      "from": "idle",
+      "sequence": [
+        0
+      ]
+    },
+    "victory": {
+      "from": "idle",
+      "sequence": [
+        0
+      ]
+    }
+  },
+  "effects": {},
+  "modelCard": {
+    "file": "full-art.webp",
+    "width": 775,
+    "height": 1109,
+    "sha256": "f3de9ae6f23a15c383a3a4595bbfc0339d6b08eb7d2269be2e9011e11c87e9f2"
+  },
+  "portrait": {
+    "file": "portrait.webp",
+    "width": 288,
+    "height": 287,
+    "sha256": "caa4dc237f189920546c16f5e093e1ef5e75b5c33314b99d4dd58f44ab82187a"
+  },
+  "appearance": "pixel",
+  "visualRevision": "lion-v1"
+}

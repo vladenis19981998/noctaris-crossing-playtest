@@ -1,0 +1,77 @@
+/* A compact field dispatch; anchored below the actors, not over the arena. */
+html:is([data-prologue-stage=camp],[data-prologue-stage=gate]) :is(#attack-orbit,#support-orbit,#consumables-bar){display:none!important}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue)[open]{
+ --ink:#f2dec0;--accent:#d9af75;--edge:#917149;
+ position:fixed;inset:auto 0 max(8px,env(safe-area-inset-bottom));margin:0 auto;width:min(670px,78vw);
+ max-height:40dvh;overflow:auto;box-sizing:border-box;padding:10px 12px;
+ display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:7px 12px;align-items:end;
+ background:linear-gradient(124deg,#2c261d,#191a18 65%,#21231b);
+ border:1px solid var(--edge);outline:1px solid #131310;outline-offset:1px;
+ box-shadow:inset 0 0 0 3px #151512,0 6px 24px #000b;border-radius:4px;
+ color:var(--ink);font:clamp(13px,3.8vh,17px)/1.26 Georgia,serif
+}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue)[data-prologue-scene=road]{--accent:#f0ad80;--edge:#a2644d}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue)[data-prologue-scene=gate]{--accent:#e7c68b;--edge:#a98651;background:linear-gradient(124deg,#222833,#1a1e20 65%,#20241b)}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue)::backdrop{background:#12100c12}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue)>.prologue-dialogue-conversation{
+ position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);
+ grid-template-areas:"portrait title" "portrait speaker" "portrait line";
+ column-gap:9px;row-gap:2px;align-items:center;text-align:left;width:auto;padding:0;min-height:0;
+}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue)>.prologue-dialogue-conversation::after{content:none}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) :is(#greenwood-dialogue-title,#casemates-scene-title,#swamp-battle-dialogue-title){
+ grid-area:title;position:static;width:auto;height:auto;clip-path:none;overflow:visible;
+ margin:0!important;color:var(--accent)!important;font:700 10px/1.1 system-ui!important;text-transform:uppercase;letter-spacing:.12em
+}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) .dialogue-speaker-row{display:contents}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) :is(#greenwood-dialogue-speaker,.field-scene-speaker){grid-area:speaker;white-space:nowrap;color:#f5d69c!important;text-align:left!important;justify-self:start}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) .dialogue-portrait:not([hidden]){
+ grid-area:portrait;position:static;inset:auto;display:grid;place-items:center;overflow:hidden;
+ box-sizing:border-box;margin:0;width:48px;height:53px;align-self:start;
+ background-color:#161713;border:1px solid var(--edge);border-radius:3px;box-shadow:inset 0 0 0 2px #30281e
+}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) .dialogue-portrait::before,:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) .dialogue-portrait::after{content:none}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) .dialogue-portrait img{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) .mobile-dialogue-scroll{grid-area:line;display:block;max-height:14dvh;overflow:auto}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) :is(#greenwood-dialogue-text,.field-scene-text){margin:2px 0 0!important;white-space:normal!important;text-wrap:pretty}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) .mobile-dialogue-actions{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) .prologue-dialogue-step{position:absolute;right:13px;top:8px;color:#c0a986;font:10px/1.1 system-ui}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) button{
+ box-sizing:border-box;min-height:44px;padding:4px 11px;background:linear-gradient(#624a2e,#392a20)!important;
+ color:#fff1d2;border:1px solid #b49260;border-radius:3px;font:700 12px/1.1 Georgia,serif;
+ box-shadow:inset 0 0 0 2px #271c15,0 2px #161412;cursor:pointer;margin:0
+}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) button:active{background:#32291d!important}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) button:focus-visible{outline:2px solid #ffce86;outline-offset:2px}
+:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) button[hidden],:is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) [hidden]{display:none}
+@media (max-width:620px){
+ :is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue)[open]{width:min(94vw,600px);padding:7px 8px;gap:6px;max-height:45dvh}
+ :is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue)>.prologue-dialogue-conversation{grid-template-columns:40px minmax(0,1fr);column-gap:6px}
+ :is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) .dialogue-portrait:not([hidden]){width:40px;height:43px}
+ :is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue) button{padding-inline:7px}
+}
+@media (max-width:420px) and (min-height:400px){
+ :is(#greenwood-prologue-dialogue,#casemates-scene-panel.field-scene-dialogue)[open]{grid-template-columns:1fr}
+}
+
+/* Consecutive dungeon and regional dispatches share the Greenwood field panel.
+   With no portrait, leave the full column available for the scene text. */
+#casemates-scene-panel.field-scene-dialogue[open]{
+ max-height:min(65dvh,310px);
+}
+#casemates-scene-panel.field-scene-dialogue .prologue-dialogue-conversation{
+ min-width:0;
+}
+#casemates-scene-panel.field-scene-dialogue .prologue-dialogue-conversation:not(:has(.dialogue-portrait:not([hidden]))){
+ grid-template-columns:minmax(0,1fr);
+ grid-template-areas:"title" "speaker" "line";
+}
+#casemates-scene-panel.field-scene-dialogue .field-scene-speaker{
+ white-space:normal;overflow-wrap:anywhere
+}
+#casemates-scene-panel.field-scene-dialogue .mobile-dialogue-scroll{
+ max-height:clamp(54px,27dvh,154px);overscroll-behavior:contain;
+ touch-action:pan-y;overflow-wrap:anywhere;scrollbar-width:thin;
+}
+#casemates-scene-panel.field-scene-dialogue .field-scene-text{color:inherit;text-align:left}
+#casemates-scene-panel.field-scene-dialogue .mobile-dialogue-actions>button{min-width:76px}

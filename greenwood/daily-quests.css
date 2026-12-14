@@ -1,0 +1,84 @@
+#daily-quests-overlay{background:#090604bd;padding:7px;align-items:center;justify-content:center}
+:is(#daily-quests-panel,#daily-quest-detail,#daily-quest-reward){
+ display:flex;flex-direction:column;gap:7px;box-sizing:border-box;width:min(560px,96vw);
+ max-height:calc(100dvh - 16px);padding:8px;
+ border:1px solid #aa8555;border-radius:4px;
+ background:var(--classic-window,#241a14);color:#e6d0a6;
+ box-shadow:inset 0 0 0 3px #26180e,inset 0 0 0 4px #6b4c30,0 6px 21px #000b;
+ font:clamp(12px,3.8dvh,15px)/1.2 Georgia,serif;
+}
+:is(#daily-quests-panel,#daily-quest-detail,#daily-quest-reward) .daily-head{display:flex;align-items:center;gap:8px;padding:0 3px 4px;border-bottom:1px solid #805c37}
+:is(#daily-quests-panel,#daily-quest-detail,#daily-quest-reward) h2{flex:1;margin:0;color:#ffe4a3;font-size:clamp(16px,5dvh,21px)}
+:is(#daily-quests-panel,#daily-quest-detail,#daily-quest-reward) button{
+ min-height:44px;background:var(--classic-red,#702619);border:1px solid #ba8c57;border-radius:4px;
+ padding:4px 10px;color:#ffe0a4;font:inherit;cursor:pointer;
+}
+:is(#daily-quests-panel,#daily-quest-detail,#daily-quest-reward) button:disabled{opacity:.55;cursor:default}
+:is(#daily-quests-panel,#daily-quest-detail,#daily-quest-reward) button:focus-visible{outline:2px solid #ffe7a4;outline-offset:1px}
+#daily-quests-timer{color:#d1b785}
+#daily-quests-list{min-height:0;overflow:auto;overscroll-behavior:contain}
+.daily-quest-row{
+ display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 12px;
+ margin-bottom:5px;padding:6px;border:1px solid #735739;border-radius:4px;background:#1a130f;
+}
+.daily-quest-row strong{color:#f9dd9d}
+.daily-quest-row small{display:block;color:#bba47f;font-size:.85em;margin-top:3px}
+.daily-quest-goal{font-variant-numeric:tabular-nums;color:#e2c99a}
+.daily-quest-row[data-ready="true"] .daily-quest-goal{color:#b4db8b}
+#daily-quests-status{min-height:1em;margin:0;color:#f7d686}
+@media(max-width:350px){.daily-quest-row{grid-template-columns:1fr}.daily-quest-row button{justify-self:start}}
+:is(#daily-quests-panel,#daily-quest-detail,#daily-quest-reward) button[hidden]{display:none}
+#daily-visit-garrett{align-self:flex-end}
+#daily-quests-panel[hidden],#daily-quest-detail[hidden],#daily-quest-detail button[hidden]{display:none!important}
+#daily-quests-panel button.daily-quest-row{display:grid;width:100%;padding:7px 10px;min-height:50px;text-align:left;background:linear-gradient(180deg,#302116,#1a130f);border-color:#80603b;box-shadow:inset 0 0 0 1px #b58b4826}
+#daily-quests-panel button.daily-quest-row:is(:hover,:focus-visible){background:linear-gradient(180deg,#4a331e,#21160f);border-color:#d6a960}
+#daily-quests-panel button.daily-quest-row:focus-visible{outline-offset:-3px}
+.daily-quest-name{display:flex;align-items:center;gap:6px}
+button.daily-quest-row .daily-quest-goal{display:block;padding-inline-start:calc(1.28em + 6px)}
+.daily-quest-mark{width:1em;flex:none;color:#ffd465;text-align:center;font-size:1.28em}
+.daily-quest-row-status{color:#d1b785;font-size:.86em;overflow-wrap:anywhere}
+#daily-quest-detail .daily-head button{flex:none}
+.daily-detail-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:8px 11px;border:1px solid #956a42;border-radius:3px;color:#2c1b10;background:radial-gradient(ellipse at 45% 28%,#f1dfb1,#d4ad72);box-shadow:inset 0 0 14px #65432155}
+.daily-detail-scroll p{margin:0 0 6px}
+.daily-detail-scroll h3{margin:9px 0 4px;color:#533014;font-size:1.03em}
+.daily-detail-giver{color:#694822;font-size:.84em;font-weight:bold}
+#daily-detail-place{font-size:.87em;color:#664219}
+.daily-detail-rewards{display:flex;flex-wrap:wrap;gap:4px 12px;list-style:none;padding:0;margin:0}
+.daily-detail-rewards li{display:flex;align-items:center;gap:5px}
+.daily-reward-icon{display:block;flex:none;width:32px;height:32px;object-fit:contain}
+.daily-detail-actions{display:flex;gap:6px;justify-content:center}
+#daily-detail-status{color:#f7d686;margin:0}
+#daily-detail-status:empty{display:none}
+.daily-quests-meta{display:flex;justify-content:space-between;align-items:baseline;gap:6px;flex-wrap:wrap;font-size:.88em}
+#daily-quest-slots{color:#f3ce88;white-space:nowrap;margin-inline-start:auto}
+.daily-detail-scroll .daily-detail-thanks{padding:5px 8px;border-inline-start:2px solid #8a552a;border-radius:2px;background:#a7753540;color:#3d210f;font-style:italic}
+.daily-detail-thanks[hidden]{display:none}
+#daily-quest-reward[hidden]{display:none!important}
+#daily-quest-reward{--result-ink:#f4dfb1;--result-line:#795c37;width:min(460px,96vw);max-height:calc(100dvh - 60px);text-align:center}
+#daily-quests-overlay:has(#daily-quest-reward:not([hidden])){padding-top:46px}
+body:has(#daily-quest-reward:not([hidden]))>header{z-index:12}
+.daily-reward-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:2px 6px}
+#daily-reward-quest-name{color:#e2c99a;font-weight:bold}
+.daily-reward-loot{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px 20px;margin-block:6px}
+.daily-reward-loot small{display:block;color:#cdb591;text-align:left}
+#daily-quest-reward .daily-reward-item{display:flex;align-items:center;gap:8px;min-height:42px;width:100%;margin-top:2px;padding:2px 6px;color:#eed5a3;text-align:left;background:#1a110e;border:1px solid #715130}
+.daily-reward-item strong{text-wrap:pretty;overflow-wrap:anywhere}
+.daily-earned-item-art{display:block;flex:none;width:36px;height:36px}
+.daily-earned-item-art img,.daily-earned-item-art .noctaris-item-icon{display:block;width:100%;height:100%;object-fit:contain;background:none!important;border:0!important}
+.daily-reward-numbers{display:flex;flex-flow:column nowrap;align-items:center;justify-content:center;padding-block:2px;font-weight:bold;color:#dfc4f9}
+.daily-reward-gold{display:flex;align-items:center;gap:2px;color:#ffe098;font-variant-numeric:tabular-nums}
+.daily-reward-gold .daily-reward-icon{width:24px;height:24px}
+#daily-reward-xp .run-result-stats{display:none}
+#daily-reward-xp .run-xp{margin:0}
+header #hero-gold{display:inline-flex;flex:none;align-items:center;gap:4px;padding:0;border:0;border-radius:0;background:none;color:#ffe098;white-space:nowrap;font:bold 13px/1.2 Georgia,serif;text-shadow:0 1px 2px #140b06,0 0 3px #140b06;font-variant-numeric:tabular-nums;pointer-events:none}
+.map-gold-art{display:block;flex:0 0 19px;width:19px;height:19px;object-fit:contain;filter:drop-shadow(0 1px 2px #000b)}
+.map-gold-pickup-fx{position:fixed;inset:0;z-index:1900;pointer-events:none;overflow:hidden}
+.map-gold-pickup-coin{position:absolute;left:0;top:0;width:clamp(15px,3.8vh,22px);aspect-ratio:1;background:url('../assets/ui/hud-gold.webp') center / contain no-repeat;filter:drop-shadow(0 0 4px #ffbd52b3);will-change:transform,opacity;opacity:0}
+.map-gold-pickup-credit{position:fixed;z-index:1900;pointer-events:none;color:#fff0a5;font:700 clamp(13px,3.3vh,19px)/1 Georgia,serif;text-shadow:0 2px 3px #241103,0 0 8px #f6aa45;white-space:nowrap;animation:mapGoldPickupCredit .76s ease-out both}
+@keyframes mapGoldPickupCredit{0%{opacity:0;transform:translate(-50%,0) scale(.8)}16%{opacity:1;transform:translate(-50%,4px) scale(1.09)}65%{opacity:1}100%{opacity:0;transform:translate(-50%,23px) scale(.92)}}
+@media(max-width:480px){header #hero-gold{font-size:11px}}
+
+/* The same quest panel is used in both regions. */
+#swamp-daily-links[hidden]{display:none}
+#daily-quests-list .daily-quest-group-heading{font-size:13px;color:#e8c37f;margin:8px 1px 2px}
+#daily-garrett-portrait img{width:100%;height:100%;object-fit:cover}

@@ -1,0 +1,15 @@
+#casemates-dialog{box-sizing:border-box;width:min(620px,94vw);max-height:92dvh;overflow:auto;padding:0;border:1px solid #8a7454;border-radius:8px;color:#e8dfce;background:#211d24;box-shadow:0 14px 50px #050306bc;font:16px/1.45 Georgia,serif}
+#casemates-dialog::backdrop{background:#0e0b12b8}
+#casemates-dialog .cas-header{position:sticky;top:0;z-index:1;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:12px 18px;background:#2e2534;border-bottom:1px solid #66553f}
+#casemates-dialog h2{font-size:1.35em;color:#ebce99;margin:0}
+#casemates-dialog h3{color:#dec39c;margin:.85em 0 .2em}
+#casemates-dialog .cas-content{padding:12px 18px 18px}
+#casemates-dialog .cas-meta{color:#c8b2d8;font-size:.95em}
+#casemates-dialog .cas-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:14px}
+#casemates-dialog button,#casemates-dialog select{min-height:44px;padding:6px 14px;border:1px solid #a58a61;border-radius:5px;background:#31283a;color:#fff0d0;font:inherit}
+#casemates-dialog .cas-primary{font-weight:bold;background:#582f26}
+#casemates-dialog .cas-secondary{color:#d1bdad}
+#casemates-dialog button:disabled{opacity:.6}
+#casemates-dialog details{padding:.55em 0;border-top:1px solid #554452}
+#casemates-dialog summary{cursor:pointer;color:#dbbf8b}
+#casemates-dialog details ul{margin:.45em 0;padding-left:1.25em}

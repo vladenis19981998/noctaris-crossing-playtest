@@ -1,0 +1,33 @@
+/* The regional chapter shares Greenwood's actual map, rails, HUD, and modal shell. */
+#swamp-map-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#swamp-map-art[hidden]{display:none}
+main[data-region="swamp"]{background:#152622}
+main[data-region="swamp"] .map{background:#243c34}
+main[data-region="swamp"] #region-title{border-color:#baa17f}
+main[data-region="swamp"] .swamp-back-arrow{transform:scaleX(-1)}
+main[data-region="swamp"] #map-atmosphere .greenwood-leaf{visibility:hidden}
+.swamp-map-pin .swamp-pin-caption{position:absolute;z-index:1;top:94%;left:50%;width:max-content;max-width:114px;transform:translateX(-50%);padding:2px 5px;border:1px solid #836b41;border-radius:3px;color:#f3dfb3;background:#1c1812e8;box-shadow:0 1px 3px #000b;font:10px/1.15 system-ui;text-align:center;pointer-events:none}
+.swamp-map-pin:focus-visible,.swamp-map-pin:hover,.swamp-map-pin[aria-pressed=true]{z-index:5}
+.swamp-map-pin.locked .swamp-pin-caption{opacity:.86}
+.swamp-map-pin.swamp-npc .disc,.swamp-map-pin.swamp-merchant .disc{overflow:visible;box-shadow:0 0 0 1px #211917,0 1px 5px #000b}
+.swamp-map-pin.swamp-merchant .disc{background:#4d3522;border-color:#dfb568}
+.swamp-map-pin.swamp-quest .disc{background:#4a341e;border-color:#e8c275}
+.swamp-map-pin .swamp-map-portrait{position:absolute;inset:1px;border-radius:50%;background-position:center;background-size:cover;}
+.swamp-map-portrait[data-swamp-portrait="ostap"]{background-image:url('../assets/ui/swamp-npc-ostap.webp')}
+.swamp-map-portrait[data-swamp-portrait="milena"]{background-image:url('../assets/ui/swamp-npc-milena.webp')}
+.swamp-map-portrait[data-swamp-portrait="mara"],main[data-region="swamp"] .symbol[data-swamp-shop]{background-image:url('../assets/ui/swamp-npc-mara.webp') !important;background-size:cover;background-position:center}
+.swamp-sheet-body .swamp-journal-entry{width:100%;display:flex;flex-direction:column;align-items:flex-start;gap:.28em;text-align:left;padding:8px 10px;margin:4px 0;min-height:39px}
+.swamp-journal-entry small,.swamp-sheet-body small{font:11px system-ui;color:#dac29a}
+.swamp-quest-meta{padding:6px 0;color:#d8c092}
+.swamp-sheet-body .campaign-difficulty{width:fit-content}
+@media(orientation:landscape){#swamp-map-art{object-fit:fill}}
+@media(max-width:500px) and (orientation:portrait){.swamp-map-pin .swamp-pin-caption{max-width:68px;font-size:8px}.swamp-map-pin .disc{width:68%;height:68%}}
+/* Keep captions out of closely stacked adjacent hit targets. */
+.swamp-map-pin:is([data-swamp-marker="quests"],[data-swamp-marker="rope-sheds"]) .swamp-pin-caption{top:auto;bottom:94%}
+main[data-region="swamp"] #map-left-actions .symbol[data-map-portrait="garrett"]{background-image:url('../assets/ui/swamp-npc-ostap.webp');background-position:center;background-size:cover}
+.swamp-map-pin[data-swamp-marker="ostap"] .swamp-pin-caption{top:83%;left:98%;transform:none}
+[data-portrait="milena"].dialogue-portrait{background: center / cover no-repeat url("../assets/ui/swamp-npc-milena.webp")}
+[data-portrait="ostap"].dialogue-portrait{background: center / cover no-repeat url("../assets/ui/swamp-npc-ostap.webp")}
+[data-portrait="mara"].dialogue-portrait{background: center / cover no-repeat url("../assets/ui/swamp-npc-mara.webp")}
+
+main[data-region="swamp"] .symbol[data-swamp-giver]{background-image:url('../assets/ui/swamp-npc-ostap.webp') !important;background-size:cover;background-position:center}

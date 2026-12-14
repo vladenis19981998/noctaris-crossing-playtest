@@ -1,0 +1,228 @@
+/* Classic-style chrome for Noctaris. Appearance only: the existing grids, hit
+   areas, safe-area offsets, responsive breakpoints and game states own layout. */
+:root {
+  --classic-gold:#ffe08a;
+  --classic-metal:#8b7b63;
+  --classic-bevel:#c6b59b #645342 #352c26 #a28c71;
+  --classic-window:radial-gradient(ellipse at 22% 12%,#b4a38c0a,transparent 62%),
+    radial-gradient(ellipse at 43% 0%,#37332e,#211e19 52%,#11100f);
+  --classic-frame:inset 0 1px #e6d3ac88,inset 1px 0 #b5a08066,
+    inset -1px -1px #0f0b09,inset 0 0 0 3px #282019,inset 0 0 13px #000b,
+    0 0 0 1px #1a130e,0 4px 11px #0009;
+  --classic-header:linear-gradient(#3e362e,#211a16 49%,#130e0c 90%,#44362a);
+  --classic-slot:linear-gradient(145deg,#2c2620,#100d0b 74%);
+  --classic-slot-rim:inset 0 1px #e5c59299,inset 1px 0 #b9946866,
+    inset -1px -1px #120d08,inset 0 0 0 2px #19120fcc,0 0 0 1px #0a0706,0 2px 3px #000b;
+  --classic-red:linear-gradient(#a13720 0%,#83170c 22%,#650c05 53%,#500700 77%,#79190a);
+  --classic-red-rim:#d19a52 #946333 #563121 #bc884e;
+  --classic-pressed:linear-gradient(#430701,#6c1308 58%,#88220e);
+  --classic-tip:linear-gradient(#111826f5,#080b12fa);
+}
+
+/* Keep the Classic treatment on Next and the top micro-menu only.
+   Combat abilities and the corpse marker use their original round styles. */
+#attack-orbit #next-btn.radial-next {
+  border-radius:50%!important;
+  box-shadow:inset 0 0 0 1px #452416,inset 0 0 0 2px #f4c27a70,0 0 0 1px #140b07,0 2px 6px #000b!important;
+  background:var(--classic-red)!important;
+  border-color:#d6a461!important;
+  color:var(--classic-gold)!important;
+  text-shadow:1px 1px #160903;
+}
+/* Keep long action labels inside the unchanged 80/69/64px circular hit area. */
+#attack-orbit #next-btn.radial-next.action-pill {overflow-wrap:anywhere;}
+@media (max-width:620px){
+  #attack-orbit #next-btn.radial-next.action-pill {font-size:10px!important;}
+}
+@media (max-width:365px){
+  #attack-orbit #next-btn.radial-next.action-pill {font-size:9px!important;}
+}
+#canvas-wrap #hud-top-actions > :is(#inventory-btn,#battle-lore-btn,#speed-settings-btn)::before {
+  border-radius:3px;
+  border-color:var(--classic-bevel);
+  box-shadow:var(--classic-slot-rim);
+}
+#canvas-wrap #hud-top-actions > button:focus-visible {outline-color:#ffee95!important;}
+
+/* Round combat controls need a continuous outline, not the four bevel colors
+   used on rectangular panels. Keep the level badge clear of the lower rim. */
+#combat-portrait-frame {
+  background:var(--classic-slot);
+  border-color:#dbb477;
+  box-shadow:inset 0 0 0 1px #2b1c12,0 0 0 1px #291b11,0 2px 5px #000b;
+}
+#combat-level {
+  top:calc(100% + 4px);
+  bottom:auto;
+  border-color:#c49c59;
+  background:linear-gradient(#3a2b17,#130c07);
+  color:var(--classic-gold);
+}
+#combat-bars .combat-bar,#combat-rank-bar {
+  border-radius:2px;
+  border-color:var(--classic-bevel);
+  background:#14110e;
+  box-shadow:inset 0 1px 3px #000,0 0 0 1px #201914;
+}
+#combat-hp-fill {background:linear-gradient(#48a829,#248c13 28%,#166e0b 67%,#0d4907);}
+#combat-mana-fill {background:linear-gradient(#397dff,#235dcc 32%,#1745a2 64%,#112961);}
+#combat-rank-fill {background:linear-gradient(#a76ae0,#7236aa 42%,#4a2177);}
+#combat-passives button {border-radius:2px;box-shadow:var(--classic-slot-rim);}
+#combat-passives button:not([data-rarity]) {border-color:var(--classic-bevel);}
+
+/* Match window borders across combat, town services, menus and the campaign. */
+#main-menu :is(.menu-class-panel,.menu-preview),
+#noctaris-lore-modal .noctaris-codex-wrap,
+#speed-modal .noctaris-settings-panel,
+#corpse-loot-modal .corpse-loot-shell,
+#inventory-modal .inv-panel,
+#inventory-modal #inv-stats-sheet,
+#world-map-overlay .map-side-panel,
+#death-choice-overlay .death-choice-panel,
+#victory-modal #victory-panel,
+#random-event-modal .event-panel,
+html:has(#campaign-battle) body :is(.selection,.dialog-panel,.detail,.hero-panel,#merchant-panel) {
+  background:var(--classic-window)!important;
+  border-color:var(--classic-bevel)!important;
+  border-radius:5px!important;
+  box-shadow:var(--classic-frame)!important;
+}
+#world-map-overlay .map-region-board,#main-menu .menu-hero-stage {
+  border-color:var(--classic-bevel)!important;
+  box-shadow:var(--classic-frame)!important;
+}
+#world-map-overlay .map-locale-plaque,
+#main-menu .menu-panel-title,
+#inventory-modal :is(.inv-panel-header,.inv-bag-footer),
+#corpse-loot-modal :is(.corpse-loot-top,.corpse-loot-footer),
+#speed-modal :is(.settings-header,.settings-footer),
+#noctaris-lore-modal .noctaris-codex-top,
+html:has(#campaign-battle) body :is(.dialog-top,.battle-top,.map-caption) {
+  background:var(--classic-header)!important;
+  border-color:var(--classic-metal)!important;
+  color:var(--classic-gold)!important;
+  text-shadow:1px 1px #090705;
+}
+
+/* Item quality, selection outlines, disabled states and map node colors
+   remain functional: do not flatten them into the default frame. */
+#inventory-modal :is(.inv-equip-slot,.inv-item-cell),
+#corpse-loot-modal .corpse-loot-icon,
+html:has(#campaign-battle) body :is(.slot-cell,.gear-slot,.bag-slot,.item-slot) {
+  background:var(--classic-slot)!important;
+  border-radius:2px!important;
+}
+#inventory-modal :is(.inv-equip-slot,.inv-item-cell):not(.is-selected),
+#corpse-loot-modal .corpse-loot-icon:not(.loot-quality-glow .corpse-loot-icon),
+html:has(#campaign-battle) body :is(.slot-cell,.gear-slot,.bag-slot,.item-slot):not([aria-pressed=true]):not([data-rarity]) {
+  box-shadow:var(--classic-slot-rim)!important;
+}
+#corpse-loot-modal .corpse-loot-entry:not(.is-selected) {
+  background:var(--classic-slot)!important;
+  border-color:#544637!important;
+  border-radius:3px!important;
+}
+#skill-tooltip,#combat-passive-tip,#noctaris-loot-feedback {
+  background:var(--classic-tip)!important;
+  border-color:#82745c!important;
+  border-radius:4px!important;
+  box-shadow:inset 0 0 0 1px #363039,0 3px 8px #000b!important;
+}
+
+/* Red lacquer text buttons with a gilt edge; no border widths or padding changed. */
+:is(#trailer,#landscape-orientation-hint) button,
+#main-menu :is(.menu-start-btn,.menu-continue-btn,.noctaris-lore-link),
+#noctaris-lore-modal :is(.noctaris-codex-x,.noctaris-lore-link),
+#speed-modal :is(.settings-action,.settings-close,.speed-option),
+#inventory-modal :is(.inv-close,.inv-panel-close,.inv-details-open,.inv-details-back,.inv-tab,.inv-filters-toggle,.inv-details-info,#inv-stats-toggle,#inv-stats-sheet button),
+#inventory-modal .inv-bag .inv-categories button,
+#corpse-loot-modal :is(.corpse-loot-dismiss,.corpse-loot-footer button),
+:is(#victory-modal,#level-complete-modal,#death-choice-overlay,#boss-reward-modal,#shop-modal,#loot-modal,#ability-modal:not(.mage-grimoire)) button,
+#random-event-modal button,
+#world-map-overlay :is(.map-action-button,.map-zoom-controls button),
+html:has(#campaign-battle) body :is(.rail button,.selection button,.dialog-panel button,.dialog-top button,.dialog-actions button,.actions button,.hero-tabs button,.hero-pager button,.character-nav button,.battle-top button,.detail button,header button,#hero-open,#merchant-panel button) {
+  background:var(--classic-red)!important;
+  border-color:var(--classic-red-rim)!important;
+  border-image:none!important;
+  color:var(--classic-gold)!important;
+  border-radius:3px!important;
+  box-shadow:var(--classic-slot-rim)!important;
+  text-shadow:1px 1px #240900!important;
+}
+#inventory-modal .inv-bag .inv-categories button.is-active,
+#inventory-modal .inv-tab.is-active,
+html:has(#campaign-battle) body :is(.character-nav,.hero-tabs) button[aria-pressed="true"] {
+  outline:1px solid #e8c474!important;
+  outline-offset:-2px;
+}
+#game-container button:active:not(:disabled):not(.map-map-node):not(:where(.radial-small,.radial-main:not(#next-btn))):not([aria-disabled="true"]),
+html:has(#campaign-battle) body button:active:not(.node):not(:disabled):not([aria-disabled="true"]) {
+  border-color:#a38357!important;
+}
+#attack-orbit #next-btn.radial-next:active:not(:disabled),
+#corpse-loot-modal .corpse-loot-footer button:active:not(:disabled),
+#speed-modal .settings-action:active:not(:disabled),
+#main-menu .menu-start-btn:active:not(:disabled),
+#world-map-overlay .map-action-button:active:not(:disabled),
+html:has(#campaign-battle) body :is(.selection button,.dialog-actions button):active:not(:disabled) {
+  background:var(--classic-pressed)!important;
+}
+#speed-modal input {accent-color:#b18a43;}
+
+/* Existing selection and loot signals get the matching bevel, not a new layout. */
+#main-menu .class-card {
+  background:var(--classic-slot)!important;
+  border-color:var(--classic-bevel)!important;
+  border-radius:3px!important;
+  box-shadow:var(--classic-slot-rim)!important;
+}
+#main-menu .class-card:is(.active,.selected,.is-selected,[aria-pressed="true"]) {
+  border-color:#efc575!important;
+  box-shadow:var(--classic-slot-rim),inset 0 0 12px #aa682b77!important;
+}
+:is(#shop-modal,#loot-modal,#boss-reward-modal,#level-complete-modal) > h2,
+#ability-modal:not(.mage-grimoire) > h2 {
+  background:var(--classic-header)!important;
+  box-shadow:var(--classic-frame)!important;
+  border-color:var(--classic-bevel)!important;
+  border-radius:4px!important;
+  color:var(--classic-gold)!important;
+}
+#noctaris-item-tooltip {
+  background:var(--classic-tip)!important;
+  border-radius:4px!important;
+  box-shadow:inset 0 0 0 1px #363039,0 3px 8px #000b!important;
+}
+html.ref-skin :is(.dialog-panel,.detail,.hero-dock .hero-panel)::before {
+  border-image:none!important;
+}
+html:has(#campaign-battle) .slot-cell:not([data-rarity]):not([aria-pressed="true"]) {
+  border-color:var(--classic-bevel)!important;
+}
+html:has(#campaign-battle) .meter {
+  border-color:var(--classic-bevel);
+  background:#14110e;
+  border-radius:2px;
+}
+html:has(#campaign-battle) .meter.hp>i {background:linear-gradient(#48a829,#248c13 28%,#166e0b 67%,#0d4907)!important;}
+html:has(#campaign-battle) .meter.mp:not([data-rage=true])>i {background:linear-gradient(#397dff,#235dcc 32%,#1745a2 64%,#112961)!important;}
+html:has(#campaign-battle) .meter.xp>i {background:linear-gradient(#a76ae0,#7236aa 42%,#4a2177)!important;}
+
+/* Wallets don't get the frame treatment; retain their exact offsets. */
+#map-gold-wallet,html:has(#campaign-battle) #hero-gold {
+  background:transparent!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  text-shadow:0 1px 2px #0e0904,0 0 3px #0e0904;
+}
+
+/* Preserve the campaign bag's artwork while updating the button underneath. */
+html.ref-skin #bag-open {
+  background-image:url('../../ui_v15_bag.png'),var(--classic-slot)!important;
+  background-position:center!important;
+  background-size:contain,cover!important;
+  background-repeat:no-repeat!important;
+  border-color:var(--classic-bevel)!important;
+  color:transparent!important;
+  text-shadow:none!important;
+}

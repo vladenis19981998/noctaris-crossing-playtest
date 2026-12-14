@@ -1,0 +1,316 @@
+const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+const heroPath='assets/heroes/starter-warrior-pixel/';
+async function image(src){
+ const img=new Image();
+ img.src=src;
+ await img.decode();
+ return img;
+}
+async function actor(kind){
+ const base=kind==='hero'?heroPath:'assets/pixel/actors/'+kind+'/';
+ const m=await (await fetch(base+'manifest.json')).json();
+ const clips={};
+ const names=m.clips?'idle run walk attack combo_heavy heavy_attack block hurt dead dash shield_bash':'idle run attack hurt dead heavy_attack';
+ await Promise.all(names.split(' ').map(async name=>{
+  if(m.clips){
+   const spec=m.clips[name];
+   const frames=await Promise.all(Array.from({length:spec.frames},(_,i)=>image(base+'crossing/'+name+'-'+i+'.png')));
+   clips[name]={frames,px:spec.pivotX??m.pivotX,py:spec.pivotY??m.pivotY};
+  }else{
+   const spec=m.states[name];
+   if(spec?.image)clips[name]={...spec,sheet:await image(base+spec.image)};
+  }
+ }));
+ return clips;
+}
+// Duration, contact, reach, damage, first and last cel.
+const moves={
+ light:[.58,.40,108,1,1,5], second:[.46,.32,116,1,1,5], third:[.55,.16,128,1.35,9,13],
+ heavy:[1.06,.64,137,2.7,0,11], air:[.46,.21,116,1.45,0,7],
+ slam:[.48,.01,155,2.2,7,11], skill:[.66,.29,144,2,0,7]
+};
+const next={light:'second',second:'third'};
+const buttons=[
+ ['light','⚔',61,67,31],['heavy','◆',63,137,24],['block','◈',132,55,26],
+ ['roll','↷',128,117,23],['skill','✦',191,78,22]
+];
+export async function playCrossing(player,roster,finish){
+ if(!roster.length)throw Error('Пустой отряд Переправы');
+ const roles=roster.map((e,i)=>e.kind==='bandit'?(roster[i-1]?.kind==='bandit'?'brute':'swordsman'):e.kind);
+ const art={};
+ const [bg,cache]=await Promise.all([image('assets/location-routes/detailed/crossing.webp'),
+  image('noctaris_event_sprite_cache.png'),
+  ...[...new Set(['hero',...roles])].map(async k=>art[k]=await actor(k))]);
+ const canvas=document.createElement('canvas');
+ canvas.id='old-crossing';
+ canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;touch-action:none;background:#171d1f;user-select:none';
+ document.body.append(canvas);
+ const c=canvas.getContext('2d');
+ let w=400*canvas.clientWidth/canvas.clientHeight,clock=0,cam=0,freeze=0,wait=0,found=false,ending=0,won=false,voice;
+ const hero={x:148,y:0,vy:0,face:1,pace:0,guard:false,roll:0,inv:0,hit:0,cd:0,mark:0};
+ let action=null,queued=false,stick=null,shield=null,axis=0,down=false,up=false;
+ const enemies=roster.map((src,i)=>{
+  const role=roles[i],boss=i===roster.length-1;
+  const x=({wolf:660,boar:786,spider:1250,swordsman:2080,brute:2240,ranger:2730})[role]+(roles[i-1]===role?112:0);
+  const max=Math.round(src.maxHp*(boss?4:role==='brute'?2.4:1.55));
+  return {x:boss?3430:x,role,src,boss,max,hp:max,face:-1,cd:0,wind:0,hit:0,dead:0,walk:0,turn:0,stun:0};
+ });
+ const particles=[],arrows=[];
+ function sound(block,hard){
+  if(!voice)return;
+  const o=voice.createOscillator(),g=voice.createGain(),t=voice.currentTime;
+  o.type=block?'triangle':'sawtooth';
+  o.frequency.setValueAtTime(block?1380:hard?165:290,t);
+  o.frequency.exponentialRampToValueAtTime(block?550:40,t+.095);
+  g.gain.setValueAtTime(.09,t);g.gain.exponentialRampToValueAtTime(.001,t+.16);
+  o.connect(g).connect(voice.destination);o.start();o.stop(t+.17);
+ }
+ function burst(x,y,block=false,hard=false){
+  sound(block,hard);
+  freeze=hard?.084:.042;
+  for(let i=0;i<(hard?28:15);i++){
+   const a=Math.random()*6.28,s=60+Math.random()*200;
+   particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-60,t:.24,color:!block&&i%3===0?'#ab2420':i%2?'#ffcd68':'#fffbe1'});
+  }
+ }
+ function begin(key){
+  action={key,t:0,done:false};queued=false;
+ }
+ function press(key){
+  if(ending||hero.roll>0||(hero.hit>0&&!action&&key!=='light'))return;
+  if(key==='block'){if(!action&&!hero.y)hero.guard=true;return;}
+  if(hero.guard)return;
+  if(action){
+   if(next[action.key]&&key==='light'&&action.t>=moves[action.key][0]-.31)queued=true;
+   return;
+  }
+  if(key==='roll'){if(!hero.y){hero.roll=.48;hero.inv=.39;}return;}
+  if(key==='skill'){if(hero.cd>0)return;hero.cd=6;}
+  if(hero.y&&key==='heavy'){hero.vy=-790;begin('slam');return;}
+  begin(hero.y?'air':key);
+ }
+ function steer(e){
+  const x=e.offsetX*400/canvas.clientHeight-85,y=e.offsetY*400/canvas.clientHeight-312;
+  axis=clamp(x/50,-1,1);down=y>29;
+  if(y< -30&&!up&&!hero.y&&!action&&!hero.guard&&hero.roll<=0)hero.vy=470;
+  up=y< -30;
+ }
+ canvas.onpointerdown=e=>{
+  if(!voice&&window.AudioContext)voice=new AudioContext();
+  canvas.setPointerCapture(e.pointerId);
+  const x=e.offsetX*400/canvas.clientHeight,y=e.offsetY*400/canvas.clientHeight;
+  if(x<176&&y>209&&stick===null){stick=e.pointerId;steer(e);return;}
+  const b=buttons.find(([,label,a,d,r])=>Math.hypot(w-a-x,400-d-y)<r+7);
+  if(b){if(b[0]==='block')shield=e.pointerId;press(b[0]);}
+ };
+ canvas.onpointermove=e=>{if(stick===e.pointerId)steer(e);};
+ canvas.onlostpointercapture=canvas.onpointerup=canvas.onpointercancel=e=>{
+  if(stick===e.pointerId){stick=null;axis=0;down=up=false;}
+  if(shield===e.pointerId){shield=null;hero.guard=false;}
+ };
+ function event(type,detail){canvas.dispatchEvent(new CustomEvent(type,{detail}));}
+ function strike(key){
+  const [,,reach,power]=moves[key],hard=['heavy','slam','third'].includes(key);
+  for(const e of enemies){
+   const d=(e.x-hero.x)*hero.face;
+   if(!e.hp||Math.abs(d)>reach||(key!=='slam'&&d< -18)||hero.y>99)continue;
+   const damage=Math.max(3,Math.round((player.atk-e.src.def*.45)*power));
+   e.hp=Math.max(0,e.hp-damage);
+   e.hit=.18;
+   if(hard||key==='skill'){
+    e.stun=e.boss?.18:.52;e.wind=0;
+    e.x=clamp(e.x+Math.sign(e.x-hero.x)*(e.boss?8:28),42,3720);
+   }
+   burst(e.x-Math.sign(d*hero.face)*14,hero.y+([ 'wolf','boar','spider'].includes(e.role)?31:key==='third'?38:70),false,hard);
+   event('crossing-hit',{key,damage,hp:e.hp});
+  }
+ }
+ function receive(e,side,mark){
+  if(hero.inv>0||player.hp<=0)return;
+  const blocked=hero.guard&&side===hero.face,hard=e.role==='brute'||e.boss;
+  burst(hero.x+side*(blocked?30:12),60,blocked,hard);
+  event('crossing-defense',{blocked});
+  if(blocked){hero.brace=.24;return;}
+  player.hp=Math.max(0,player.hp-Math.max(2,Math.round((e.src.atk*.56-player.def*.28)*(hard?1.5:1)*(hero.mark>0?1.35:1))));
+  hero.mark=mark?4.2:0;hero.inv=.65;hero.hit=hard?.37:.2;
+  hero.x=clamp(hero.x-side*(hard?33:12),46,3730);if(e.role==="brute"||action?.key==='heavy')action=null;
+ }
+ function enemy(e,dt){
+  if(!e.hp){e.dead+=dt;return;}
+  e.hit-=dt;e.stun-=dt;e.cd-=dt;e.walk=0;
+  if(e.stun>0)return;
+  const dx=hero.x-e.x,d=Math.abs(dx),bow=e.role==='ranger',slow=e.role==='brute';
+  if(e.wind>0){
+   e.wind-=dt;
+   if(e.wind<=0){
+    if(bow){
+     for(const delay of e.volley?[0,.34,.68]:[0])arrows.push({x:e.x,dir:e.face,delay,e,mark:e.boss&&!e.volley});
+    }else if(d<(slow?130:90)&&dx*e.face>=-8&&hero.y<58)receive(e,-e.face);
+    e.cd=e.boss?2.3:slow?2.6:1.44;
+   }
+   return;
+  }
+  e.face=Math.sign(dx)||e.face;
+  if(d>(bow?415:slow?485:275))return;
+  if(d>(bow?348:slow?89:63)){
+   e.walk=1;e.x+=e.face*dt*(slow?52:83);return;
+  }
+  if(e.cd<=0&&wait<=0){
+   e.volley=e.boss&&e.turn++%2===1;
+   e.wind=e.total=e.boss?1.57:slow?1.22:bow?.96:.63;
+   wait=e.wind+.42;
+  }
+ }
+ function step(dt){
+  clock+=dt;wait-=dt;
+  for(const k of ['inv','hit','roll','cd','mark','brace'])hero[k]=(hero[k]||0)-dt;
+  const old=hero.x;
+  if(hero.roll>0)hero.x+=hero.face*313*dt;
+  else if(Math.abs(axis)>.16&&!down&&!hero.guard&&hero.hit<=0){
+   if(!action)hero.face=Math.sign(axis);
+   hero.x+=Math.sign(axis)*(Math.abs(axis)>.68?137:66)*dt*(action?.key==='heavy'?.12:action?.48:1);
+  }
+  hero.x=clamp(hero.x,46,3730);
+  hero.moving=hero.x!==old;hero.pace+=Math.abs(hero.x-old);
+  hero.vy-=1140*dt;hero.y=Math.max(0,hero.y+hero.vy*dt);if(!hero.y)hero.vy=0;
+  if(action&&!(hero.y&&action.key==='slam')){
+   const a=action,[duration,contact]=moves[a.key];
+   a.t+=dt;
+   if(!a.done&&a.t>=contact){a.done=true;strike(a.key);}
+   if(a.t>=duration){
+    if(queued)begin(next[a.key]);
+    else action=null;
+   }
+  }
+  for(const e of enemies)enemy(e,dt);
+  for(let i=arrows.length-1;i>=0;i--){
+   const a=arrows[i];
+   if((a.delay-=dt)>0)continue;
+   a.x+=a.dir*dt*345;
+   if(Math.abs(hero.x-a.x)<19&&hero.y<55&&!down){
+    receive(a.e,-a.dir,a.mark);arrows.splice(i,1);
+   }else if(a.x<0||a.x>3776)arrows.splice(i,1);
+  }
+  for(let i=particles.length-1;i>=0;i--){
+   const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=480*dt;
+   if((p.t-=dt)<0)particles.splice(i,1);
+  }
+  if(!found&&Math.abs(hero.x-1660)<38&&down){
+   found=true;player.hp=Math.min(player.maxHp,player.hp+Math.ceil(player.maxHp*.32));player.gold+=8;
+  }
+  cam+=(clamp(hero.x-w*.43,0,3776-w)-cam)*(1-Math.exp(-dt*6));
+  if(player.hp<=0||enemies.every(e=>!e.hp)){ending=.001;won=player.hp>0;}
+ }
+ function circle(x,y,r,fill,edge){
+  c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fillStyle=fill;c.fill();
+  if(edge){c.strokeStyle=edge;c.lineWidth=1.6;c.stroke();}
+ }
+ function label(s,x,y,size=14,color='#fff0c8'){
+  c.font='bold '+size+'px Georgia';c.textAlign='center';c.lineWidth=3;c.strokeStyle='#151519';c.strokeText(s,x,y);c.fillStyle=color;c.fillText(s,x,y);
+ }
+ function bar(x,y,width,f,color){
+  c.fillStyle='#1f181b';c.fillRect(x-2,y-2,width+4,9);
+  c.fillStyle=color;c.fillRect(x,y,width*f,5);
+ }
+ function drawActor(k,x,y,dir,state,index,height){
+  const a=art[k],clip=a[state]||a.idle;
+  const f=clip.frames[clamp(Math.floor(index),0,clip.frames.length-1)];
+  c.save();c.translate(x,307-y);
+  if(k==='hero'){
+   c.scale(dir*.58,.58);c.drawImage(f,-clip.px,-clip.py);
+  }else{
+   const scale=height/a.idle.frames[0].h;
+   c.scale(-dir*scale,scale);c.drawImage(clip.sheet,f.x,f.y,f.w,f.h,-f.pivotX,-f.pivotY,f.w,f.h);
+  }
+  c.restore();
+ }
+ function drawHero(){
+  let state='idle',i=Math.floor(clock*6)%6;
+  if(!player.hp){state='dead';i=ending*8;}
+  else if(hero.hit>0){state='hurt';i=3-hero.hit*8;}
+  else if(action){
+   const {key,t}=action,[duration,hit,,,first,last]=moves[key];
+   state=({light:'attack',heavy:'heavy_attack',slam:'heavy_attack',air:'attack',skill:'shield_bash'})[key]||'combo_heavy';
+   const contact=({light:4,second:3,third:11,heavy:7,air:4,slam:7,skill:4})[key];
+   i=t<hit?first+(contact-first)*t/hit:contact+(last-contact+1)*(t-hit)/(duration-hit);
+   if(Math.abs(t-hit)<.14){
+    c.save();c.translate(hero.x,248-hero.y);c.scale(hero.face,1);
+    const angle=key==='third'?.5:key==='second'?.12:-.4;
+    c.rotate(angle);
+    if(key==='second')c.scale(1,.32);c.globalAlpha=1-Math.abs(t-hit)/.14;
+    c.beginPath();c.moveTo(24,-66);c.quadraticCurveTo(96,-59,116,29);c.quadraticCurveTo(91,-49,24,-66);
+    c.fillStyle='#ffdb83';c.fill();c.restore();
+   }
+   if((key==='third'||key==='slam')&&t>hit&&t<hit+.24){
+    c.fillStyle='#ffcf73aa';c.fillRect(hero.x+hero.face*75-45,303,90,3);
+   }
+  }else if(hero.roll>0){state='dash';i=(.48-hero.roll)*24;}
+  else if(hero.guard||down){state='block';i=hero.brace>0?7:down?3:5;}
+  else if(hero.y){state='heavy_attack';i=hero.vy>0?4:6;}
+  else if(hero.moving){state=Math.abs(axis)>.68?'run':'walk';i=Math.floor(hero.pace/11)%8;}
+  drawActor('hero',hero.x,hero.y,hero.face,state,i);
+ }
+ function paint(){
+  w=400*canvas.clientWidth/canvas.clientHeight;
+  const dpr=Math.min(devicePixelRatio,2);
+  if(canvas.width!==Math.round(w*dpr)||canvas.height!==400*dpr){canvas.width=Math.round(w*dpr);canvas.height=400*dpr;}
+  c.setTransform(dpr,0,0,dpr,0,0);c.save();c.translate(-cam,0);
+  c.drawImage(bg,0,0);
+  if(!found){
+   c.drawImage(cache,1628,251,64,60);
+   if(Math.abs(hero.x-1660)<100)label('↓ Тайник',1660,243);
+  }
+  for(const e of enemies){
+   if(e.x<cam-140||e.x>cam+w+140)continue;
+   const h=({brute:132,spider:63,boar:77,wolf:75})[e.role]||112;
+   const state=!e.hp?'dead':e.wind>0?'attack':e.hit>0?'hurt':e.walk?'run':'idle';
+   const count=(art[e.role][state]||art[e.role].idle).frames.length;
+   const frame=!e.hp?e.dead*10:e.wind>0?count*(1-e.wind/e.total):Math.floor(clock*(e.walk?11:6))%count;
+   drawActor(e.role,e.x,0,e.face,state,frame,h);
+   if(!e.hp)continue;
+   bar(e.x-30,292-h,60,e.hp/e.max,'#e4483c');
+   if(e.boss)label('Клем • сборщик пошлин',e.x,265-h);
+   if(e.wind>0){
+    bar(e.x-30,282-h,60,1-e.wind/e.total,'#ffb341');
+    label(e.boss?e.volley?'Залп':'Метка':e.role==='brute'?'Замах':'!',e.x,249-h,16,'#ffcb70');
+   }
+  }
+  drawHero();
+  for(const a of arrows)if(a.delay<=0){
+   c.fillStyle=a.mark?'#f43621':'#ffedab';c.fillRect(a.x-15,242,30,3);
+  }
+  for(const p of particles){
+   if(p.t>.213)circle(p.x,307-p.y,8,'#ffffe4');
+   c.fillStyle=p.color;c.fillRect(p.x,307-p.y,4,4);
+  }
+  c.restore();
+  bar(24,28,155,player.hp/player.maxHp,'#cf453c');
+  label(player.hp+' / '+player.maxHp,101,21);
+  label(hero.mark>0?'Метка Клема':found?'Тайник найден • +8 золотых':'Старая переправа',w/2,29,16);
+  const target=enemies.find(e=>e.hp);
+  if(target)label((target.x<hero.x?'← ':'')+enemies.filter(e=>!e.hp).length+' / '+enemies.length+(target.x>hero.x?' →':''),w-64,28);
+  circle(85,312,59,'#111a22aa','#ead5a491');
+  circle(85+axis*36,312+(down?32:up?-32:0),22,'#ac946bbb','#ffe8b5');
+  for(const [key,s,x,y,r] of buttons){
+   circle(w-x,400-y,r,hero.guard&&key==='block'?'#757e89':'#161d27d9','#d5b376');
+   label(key==='skill'&&hero.cd>0?Math.ceil(hero.cd):s,w-x,400-y+6,21);
+   label(({light:'Удар',heavy:'Тяжёлый',skill:'Щит',block:'Блок',roll:'Уход'})[key],w-x,400-y+r+11,11);
+  }
+  if(ending)label(won?'Переправа свободна':'Воин пал',w/2,103,27);
+  canvas.dataset.x=Math.round(hero.x);canvas.dataset.foes=JSON.stringify(enemies.filter(e=>e.hp).map(e=>[Math.round(e.x),e.hp,e.wind>0]));
+ }
+ window.addEventListener('blur',()=>{
+  axis=0;stick=shield=null;hero.guard=up=down=false;
+ },{once:false});
+ let last=performance.now();
+ function loop(now){
+  const dt=clamp((now-last)/1000,0,.08);last=now;
+  if(ending){
+   ending+=dt;for(const e of enemies)if(!e.hp)e.dead+=dt;
+   if(ending>1.55){canvas.remove();voice?.close();finish(won);return;}
+  }else if(freeze>0)freeze-=dt;
+  else for(let i=0;i<4;i++)step(dt/4);
+  paint();requestAnimationFrame(loop);
+ }
+ requestAnimationFrame(loop);
+}
