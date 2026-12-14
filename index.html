@@ -8509,7 +8509,7 @@ game.gameStarted=true;
 syncRegionalAudio();
 if(greenwoodTrial){game.difficultyStars=greenwoodDifficulty;campfireWaveNumbers=[];
 const route=window.NoctarisLocationRoute;
-if(route&&!greenwoodPrologue){
+if(route&&!greenwoodPrologue&&!mobileCrossing()){
 route.start(game,casRun?.nodeId?.startsWith('raven-')?Math.min(4,casRun.enemyIndex??0)*130:stageNativeDungeonWindow()?.checkpoint??(casRun?Math.max(0,(casRun.waveIndex??0))*190:0));
 }
 const commence=()=>{if(casRun)casStart();else if(greenwoodPrologue)beginGreenwoodPrologue();else generateWave();updateUI();};
@@ -18976,10 +18976,12 @@ if(locationHub)window.addEventListener('DOMContentLoaded',()=>{
  publish('noctaris:hub-ready');
 },{once:true});
 if(greenwoodTrial)window.addEventListener('DOMContentLoaded',()=>{
- const banditAssets=casQuery?null:greenwoodPrologue?Promise.all([
+ const crossingPreview=greenwoodTrialNode===2&&!greenwoodGrindId&&!casQuery&&!ridgeQuery&&!swampQuery&&new URLSearchParams(location.search).get('crossing')==='1';
+ const loadBattleArt=()=>casQuery?null:greenwoodPrologue?Promise.all([
    window.NoctarisGreenwoodPrologue?.preload(),installPixelForestBandits(),window.NoctarisPrologueRoute?.ready
  ]):Promise.all([installPixelForestBandits(),window.NoctarisForestArenas?.warm(greenwoodTrialNode,!!greenwoodGrindId),
    greenwoodEdgeParallax?window.NoctarisForestEdgeParallax?.warm():null]);
+ const banditAssets=crossingPreview?null:loadBattleArt();
  document.getElementById('trailer').style.display='none';
  if(!greenwoodUsesSavedHero){Promise.resolve(banditAssets).finally(showMainMenu);return;}
  hideNoctarisStage();
@@ -18998,7 +19000,11 @@ if(greenwoodTrial)window.addEventListener('DOMContentLoaded',()=>{
   try{
    if(!gameSpritesBuilt)buildSprites();
    if(p.class==='warrior'&&!await installApprovedWarriorV2())throw Error('Не удалось загрузить утверждённые анимации воина: '+window.noctarisWarriorV2.error);
-   if(p.class==='rogue'&&!(greenwoodTrialNode===2&&new URLSearchParams(location.search).get('crossing')==='1'))await installRogueNative();
+   if(crossingPreview&&p.class==='rogue'){
+    greenwoodBattleQuests=Array.isArray(data.daily)?data.daily.filter(window.NoctarisDailyBattle.isDailyBattleTask).slice(0,3):[];
+    selectClass(p.class,p);wait.remove();return;
+   }
+   if(p.class==='rogue')await installRogueNative();
    if(casQuery){
     // The map has already saved accepted jobs. This copy drives the native
     // notification only; checkpoint receipts on the map award actual progress.
@@ -19041,7 +19047,7 @@ selectClass(p.class,p);wait.remove();return;
     greenwoodTrialDialogue=data.dialogue.map(line=>({speaker:line.speaker,text:line.text}));
    }
    // Non-blocking fallback remains available if a browser cannot decode an atlas.
-   const [banditReady]=await banditAssets;
+   const [banditReady]=await (banditAssets??loadBattleArt());
    if(!greenwoodPrologue&&!banditReady)throw Error('Не удалось загрузить пиксельных разбойников.');
    greenwoodBattleQuests=Array.isArray(data.daily)?data.daily.filter(window.NoctarisDailyBattle.isDailyBattleTask).slice(0,3):[];
    if(window.NoctarisLocationRoute&&!greenwoodPrologue){
