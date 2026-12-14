@@ -21,15 +21,19 @@ async function actor(kind){
    if(spec?.image)clips[name]={...spec,sheet:await image(base+spec.image)};
   }
  }));
+ if(kind==='hero'){
+  const frames=await Promise.all(Array.from({length:12},(_,i)=>image(base+'crossing-combo/pose-'+i+'.png')));
+  clips.crossing_combo={frames,px:192,py:272};
+ }
  return clips;
 }
 // Each move owns the timing of its poses, contact, and recovery.
 const moves={
- light:{clip:'attack',poses:[1,2,3,4,5],hitPose:3,hit:.38,end:.58,queue:.27,chain:.51,next:'second',
+ light:{clip:'crossing_combo',poses:[0,1,2,3,4],hitPose:3,hit:.38,end:.58,queue:.27,chain:.51,next:'second',
   reach:108,power:1,step:12,stop:.045,push:7,arc:[[28,148],[128,132],[107,45],[100,91]]},
- second:{clip:'combo_heavy',poses:[6,7,3,4],hitPose:2,hit:.25,end:.46,queue:.14,chain:.36,next:'third',
+ second:{clip:'crossing_combo',poses:[4,5,6,7],hitPose:2,hit:.25,end:.46,queue:.14,chain:.36,next:'third',
   reach:116,power:1,step:15,stop:.049,push:8,arc:[[21,83],[94,108],[121,62],[92,73]]},
- third:{clip:'combo_heavy',poses:[9,10,11,12,13],hitPose:2,hit:.30,end:.62,
+ third:{clip:'crossing_combo',poses:[7,8,9,10,11],hitPose:2,hit:.30,end:.62,
   reach:128,power:1.35,step:22,stop:.082,push:32,arc:[[15,48],[99,-12],[132,31],[86,13]],ground:true},
  heavy:{clip:'heavy_attack',poses:[0,1,2,3,4,5,6,7,8,9,10,11],hitPose:7,hit:.64,end:1.06,
   reach:137,power:2.7,step:33,stop:.092,push:44,arc:[[35,153],[145,132],[137,21],[114,73]]},
@@ -84,7 +88,7 @@ export async function playCrossing(player,roster,finish){
   }
  }
  function begin(key){
-  action={key,t:0,done:false};queued=false;
+  action={key,t:0,done:false,advance:0};queued=false;
  }
  function press(key){
   if(ending||hero.roll>0||(hero.hit>0&&!action&&key!=='light'))return;
@@ -195,9 +199,14 @@ export async function playCrossing(player,roster,finish){
   if(action&&!(hero.y&&action.key==='slam')){
    const a=action,move=moves[a.key];
    a.t+=dt;
+   if(!a.done&&move.step){
+    const progress=clamp((a.t-move.hit+.11)/.11,0,1);
+    const advance=move.step*progress*progress;
+    hero.x=clamp(hero.x+hero.face*(advance-a.advance),46,3730);
+    a.advance=advance;
+   }
    if(!a.done&&a.t>=move.hit){
     a.done=true;
-    hero.x=clamp(hero.x+hero.face*move.step,46,3730);
     strike(a.key);
    }
    if(queued&&a.t>=move.chain)begin(move.next);
