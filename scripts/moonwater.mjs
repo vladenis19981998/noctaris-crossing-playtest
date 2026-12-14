@@ -3,9 +3,12 @@
 import {readFileSync,writeFileSync} from 'node:fs';
 const directory='greenwood/moonwater/';
 const battle=readFileSync('greenwood/silhouette.mjs','utf8');
-const layers=['art','beasts','rogue','effects','hud','audio'];
+import {sheets} from '../greenwood/moonwater/sheets.mjs';
+const layers=['sheets','frames','art','beasts','rogue','effects','hud','audio'];
 const background=readFileSync(directory+'valley.png').toString('base64');
-const code=layers.map(key=>readFileSync(directory+key+'.mjs','utf8')).join('\n')+
+const images=Object.fromEntries(Object.keys(sheets).map(key=>[key,'data:image/webp;base64,'+readFileSync(directory+'actors/'+key+'.webp').toString('base64')]));
+const code='const embeddedActors='+JSON.stringify(images)+';\n'+layers.map(key=>readFileSync(directory+key+'.mjs','utf8').replace(/^import .*$/gm,'')).join('\n')
+ .replace("new URL('./actors/'+key+'.webp',import.meta.url)",'embeddedActors[key]')+
  battle.replace(/^import .*$/gm,'').replace("new URL('./moonwater/valley.png',import.meta.url)","'data:image/png;base64,"+background+"'");
 const page=`<!doctype html><html lang="ru"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,viewport-fit=cover">

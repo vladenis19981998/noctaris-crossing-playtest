@@ -1,54 +1,97 @@
-// Time, wrist angle, shoulder advance, crouch, off-hand sweep and extension.
-// A snapshot drives both hit detection and the rendered hand, edge and trail.
+// The first 16 drawings cover movement and reactions, the last 16 are cuts.
+// Pivots are measured horizontally from the left edge of the individual cel.
+const hips=[130,130,131,129,119,122,165,123,128,126,126,140,164,119,115,153,
+ 109,123,136,115,119,119,124,111,126,148,132,129,132,161,136,127];
+const size=[.421,.424,.428,.431,.41,.408,.419,.406,.42,.424,.435,.41,.415,.426,.42,.406,
+ .424,.43,.424,.427,.43,.434,.435,.422,.429,.435,.427,.422,.423,.419,.42,.427];
+// Each entry: normalized time, drawing, tip (x,height), grip (x,height).
+// The in-between blade path is continuous even at a slow rendering rate.
+const guard=[0,2,52,53,31,62];
+const high=[16,43,123,21,121],over=[17,63,110,39,120],forward=[18,90,74,63,75],
+ low=[19,76,6,56,22],back=[20,-42,31,-22,38],scoop=[21,75,27,51,36],
+ rising=[22,77,80,54,78],peak=[23,40,130,54,118],dive=[27,82,6,63,23],
+ turn=[29,74,82,51,92],thrust=[30,92,61,65,66],land=[31,29,3,28,21];
+const key=(t,cel)=>[t,...cel];
+function move(duration,power,push,color,keys){return {duration,power,push,color,keys}}
 export const moves={
- light:{duration:.35,power:1,push:5,color:'#30eaff',
-  keys:[[0,-.8,4,0,0,.4],[.22,-1.92,-3,7,-.5,.74],[.42,-.8,12,4,.34,.98],[.57,.14,18,8,.6,1],[.77,1.14,15,14,1,.85],[1,1.25,8,7,.5,.5]]},
- second:{duration:.33,power:1.15,push:6,color:'#51ffe7',
-  keys:[[0,1.18,7,9,1,.45],[.22,.96,8,12,.54,.67],[.51,.1,17,5,-.35,1],[.78,-1.1,13,-4,-1,1],[1,-1.6,6,-3,-1,.5]]},
- third:{duration:.48,power:1.6,push:25,color:'#3dc1ff',
-  keys:[[0,-1.6,6,-3,-1,.65],[.23,-2.61,-6,9,1.6,.65],[.43,-1,16,5,2,.94],[.56,.04,24,14,.62,1],[.76,1.2,17,16,-.6,.9],[1,1.4,6,6,-.46,.53]]},
- heavy:{duration:.74,power:3,push:98,color:'#ff9c2a',
-  keys:[[0,-.3,4,0,0,.6],[.26,-2.54,-8,15,-2,.78],[.42,-2.42,-10,13,-2,.86],[.53,-1.44,6,-4,-1.1,1],[.66,.08,25,11,1,1],[.8,1.22,23,22,1.8,.94],[1,1.45,10,7,1,.48]]},
- lift:{duration:.47,power:1.25,push:2,color:'#5afff2',
-  keys:[[0,1.38,4,10,0,.52],[.19,1.41,12,21,.27,.68],[.37,.54,19,17,.4,.91],[.54,-.27,18,0,-.7,1],[.77,-1.64,4,-8,-1.7,.98],[1,-2.2,-4,-6,-2,.62]]},
- air:{duration:.33,power:1.3,push:5,color:'#7d9aff',
-  keys:[[0,-2.3,-4,-6,-1,.6],[.23,-1.76,3,0,-.5,.88],[.48,0,15,0,.56,1],[.78,1.57,21,5,1.45,.99],[1,1.6,14,6,1,.45]]},
- reverse:{duration:.33,power:1.4,push:5,color:'#35f5ff',
-  keys:[[0,1.4,12,3,1,.6],[.2,1.13,13,7,.5,.86],[.45,0,17,0,-.26,1],[.73,-1.5,3,-4,-1,1],[1,-2,-2,-4,-2,.54]]},
- slam:{duration:.53,power:2.7,push:57,color:'#ffaf43',
-  keys:[[0,-1.9,-4,0,-2,.66],[.12,-.94,15,6,-.6,.99],[.3,.44,22,10,.4,1],[.52,1,24,23,1,.84],[.75,1.32,19,18,.5,.67],[1,1.6,6,1,.3,.44]]},
- shadow:{duration:.45,power:2.4,push:15,color:'#ad70ff',
-  keys:[[0,-2.6,-7,14,.6,.35],[.24,-1.8,2,22,-.46,.47],[.42,-.44,19,15,-1,.85],[.55,.09,27,19,-1.5,1],[.75,.41,28,21,-1.6,1],[1,.54,11,12,-.5,.6]]},
- venom:{duration:.4,power:1.5,push:4,color:'#aaff27',
-  keys:[[0,.96,0,0,.4,.23],[.25,.78,-8,10,.7,.33],[.4,.31,5,10,.56,.52],[.56,.18,25,14,-.2,1],[.78,.08,20,11,-.5,.91],[1,-.34,6,4,-.23,.29]]},
- death:{duration:1,power:1.8,push:5,color:'#ff3c72',
-  keys:[[0,-2.5,-4,8,-.4,.5],[.12,-1.1,9,5,.3,.87],[.2,.03,16,8,1,1],[.32,1.18,14,16,1.4,.77],[.4,1.3,6,14,.56,.7],[.49,0,18,4,-.5,1],[.63,-1.7,-2,-6,-1.36,.98],[.7,-2.14,-4,6,-1.5,.93],[.8,.06,22,16,-.1,1],[.94,1.46,19,22,1.2,.94],[1,1.53,7,6,.45,.6]]}
+ light:move(.36,1,5,'#30eaff',[guard,[.13,28,20,98,6,88],key(.27,over),key(.47,forward),[.58,18,96,47,63,58],key(.73,low),[.96,3,57,45,38,47]]),
+ second:move(.35,1.15,6,'#51ffe7',[key(0,low),[.16,20,18,6,-5,19],key(.35,scoop),[.5,21,95,46,57,46],key(.66,rising),key(.82,peak),[1,2,52,53,31,62]]),
+ third:move(.48,1.6,25,'#54afff',[key(0,peak),[.18,28,16,101,5,85],key(.32,turn),[.48,30,102,55,62,68],key(.64,scoop),key(.82,low),[1,3,56,42,38,45]]),
+ heavy:move(.78,3,98,'#ffb033',[[0,3,49,42,35,48],[.14,28,17,104,4,91],key(.28,high),key(.44,high),key(.53,over),[.63,18,106,65,63,76],[.71,19,100,21,56,33],key(.78,low),key(.89,land),[1,3,56,42,38,45]]),
+ lift:move(.49,1.25,2,'#60ffe8',[[0,3,58,40,37,48],key(.16,back),[.24,20,18,8,-4,20],key(.36,scoop),[.5,22,93,62,57,65],key(.62,rising),key(.78,peak),[1,9,13,116,22,105]]),
+ air:move(.36,1.3,5,'#7d9aff',[key(0,peak),[.2,25,66,61,46,63],[.38,26,93,48,55,61],[.57,24,76,31,47,48],[.74,24,54,34,41,49],[1,10,26,58,18,48]]),
+ reverse:move(.35,1.4,5,'#35f5ff',[[0,10,30,37,18,40],[.21,24,54,34,41,49],[.43,25,91,58,46,62],[.65,26,78,66,51,68],key(.81,peak),[1,9,21,93,23,80]]),
+ slam:move(.56,2.7,57,'#ffae46',[[0,10,18,90,20,69],[.13,24,63,54,42,60],[.24,27,91,26,62,39],key(.43,dive),key(.6,land),key(.78,land),[1,3,56,42,38,45]]),
+ shadow:move(.46,2.4,15,'#af72ff',[[0,2,52,53,31,62],[.19,15,12,22,9,32],[.36,21,67,26,47,33],[.54,30,119,52,62,62],[.72,30,107,65,64,68],key(.86,turn),[1,2,52,53,31,62]]),
+ venom:move(.43,1.5,4,'#aaff27',[guard,[.19,28,16,101,6,89],[.34,3,44,47,28,48],[.51,30,105,42,64,61],key(.72,thrust),[.94,3,53,38,38,45]]),
+ death:move(1.09,1.8,5,'#ff3c72',[[0,28,21,107,7,90],key(.11,over),key(.18,forward),key(.26,low),[.36,20,9,9,0,14],key(.44,scoop),key(.53,rising),key(.61,peak),key(.7,turn),[.79,30,101,53,64,61],key(.88,dive),key(1,land)])
 };
 const sat=n=>Math.max(0,Math.min(1,n));
-function sample(keys,t){
+function stroke(keys,t){
  let i=1;
  while(i<keys.length-1&&t>keys[i][0])i++;
  const a=keys[i-1],b=keys[i],u=sat((t-a[0])/(b[0]-a[0]));
- return a.map((v,j)=>v+(b[j]-v)*u);
+ const result=[t,u<.5?a[1]:b[1]];
+ for(let j=2;j<6;j++){
+  const p=keys[Math.max(0,i-2)][j],q=keys[Math.min(i+1,keys.length-1)][j];
+  const s=a[j],v=b[j];
+  result[j]=s+.5*u*(v-p+u*(2*p-5*s+4*v-q+u*(3*s-3*v+q-p)));
+ }
+ return result;
 }
 export function pose(h,a,clock){
  const k=a?.k,move=moves[k],t=a?a.t/move.duration:0;
- const run=Math.min(1,Math.abs(h.speed||0)/135),wave=clock*4;
- const ready=[0,.68,5+run*13,1.6*Math.sin(wave)+run*8,-.27+run*.7,.18];
- let frame=a?sample(move.keys,t):ready;
- if(a?.from&&t<.18)frame=frame.map((v,i)=>v+(a.from[i]-v)*(1-t/.18));
- if(a&&t>.84)frame=frame.map((v,i)=>v+(ready[i]-v)*sat((t-.84)/.16));
- let [,angle,lean,sit,off,u]=frame;
- if(h.hit>0){lean=-12;sit=8;angle=1.38}
- const shoulderY=h.y+67-sit;
- const root=h.x+h.face*lean,base=shoulderY-7;
- const dx=Math.cos(angle)*h.face,dy=-Math.sin(angle);
- const reach=12+27*u,handX=root+dx*reach,handY=base+dy*reach;
- const length=36+({shadow:39,death:12,heavy:12,venom:9}[k]||0)*u;
- return {root,base,handX,handY,x:handX+dx*length,y:handY+dy*length,angle,lean,sit,off,run,
-         color:move?.color||'#42f7ea',t,frame};
+ const frame=a?stroke(move.keys,t):guard.slice();
+ if(a?.from&&t<.12){
+  for(let i=2;i<6;i++)frame[i]+=(a.from[i]-frame[i])*(1-t/.12);
+  if(t<.06)frame[1]=a.from[1];
+ }
+ const [_,cel,x,y,hx,hy]=frame;
+ return {cel,t,frame,k,angle:Math.atan2(hy-y,x-hx),color:move?.color||'#61fff3',
+  handX:h.x+h.face*hx,handY:h.y+hy,x:h.x+h.face*x,y:h.y+y};
 }
-// Segment against a local hurt rectangle. Glow, smoke and impact art never deal damage.
+export function dancer(brush,art){
+ const {at,end,c,glow,line}=brush;
+ return function rogue(h,b,clock,floor,ghost=false){
+  let id=b.cel,angle=0,dx=0,dy=0;
+  if(!ghost)art.shadow(h.x,floor,h.y,38);
+  if(!b.k){
+   if(h.fall>0){id=h.y>0?12:h.fall>.27?11:13;angle=h.y>0?-.3:0}
+   else if(h.roll>0){
+    const u=1-h.roll/.42;
+    id=u<.16?8:u<.8?14:11;
+    if(id===14){angle=(u-.51)*5.9;dy=-6*Math.sin(Math.PI*u)}
+   }else if(h.hit>0){id=h.hit>.09?12:13;dx=-h.hit*28}
+   else if(h.y>0){
+    id=h.vy>165?9:h.vy< -260?11:10;
+    angle=Math.max(-.22,Math.min(.22,-h.vy*.00067));
+   }else if(h.land>0)id=h.land>.065?11:8;
+   else if(Math.abs(h.speed)>490)id=15;
+   else if(Math.abs(h.speed)>10){
+    const phase=Math.abs(h.pace)*.49;
+    id=[4,5,7,6][Math.floor(phase*4)%4];
+    dy=-Math.max(0,-Math.cos(phase*Math.PI*2))*5;
+   }else{
+    id=h.guardTime>0?2:Math.sin(clock*2.35)>.27?1:0;
+    angle=.013*Math.sin(clock*2.35);
+   }
+  }else if(b.k==='death'||b.k==='third'){
+   dx=Math.sin(b.t*Math.PI)*6;
+  }
+  at(h.x+dx*h.face,floor-h.y+dy,0,h.face,1);
+  if(id===14){c.translate(0,-48);c.rotate(angle);c.translate(0,48);angle=0}
+  if(!ghost)glow(0,-66,78,'#86fff3',.095);
+  art.draw(id<16?'rogue':'cuts',id%16,0,0,hips[id],size[id],angle);
+  if(b.k&&!ghost&&b.t>.09&&b.t<.86){
+   const [,,,y,hx,hy]=b.frame,tx=b.frame[2];
+   glow(tx,-y,19,b.color,.54);
+   if(Math.hypot(tx-hx,y-hy)>32){
+    line(b.color+'a6',3,hx,-hy,tx,-y);line('#ebffff',.9,hx,-hy,tx,-y);
+   }
+  }
+  end();
+ }
+}
 export function contact(b,e,box){
  let lo=0,hi=1;
  for(const [a,d,min,max] of [[b.handX,b.x-b.handX,e.x-box.half,e.x+box.half],
@@ -59,70 +102,4 @@ export function contact(b,e,box){
   if(lo>hi)return null;
  }
  return {x:b.handX+(b.x-b.handX)*hi,y:b.handY+(b.y-b.handY)*hi};
-}
-export function dancer(brush){
- const {at,end,c,fill,line,oval,mark,glow}=brush;
- const ink='#060913',armor='#24223b',steel='#5e6483',silk='#144455';
- function scarf(x,y,length,t,phase,width,color){
-  const d=new Path2D();d.moveTo(x,y);
-  for(const s of [-1,1])for(let i=0;i<17;i++){
-   const u=s<0?i/16:1-i/16;
-   d.lineTo(x-u*length,y+Math.sin(7*u-t*9+phase)*7*u+15*u+s*width*(1-u*.68));
-  }
-  fill(color,d);
- }
- function edge(x,y,angle,length,color){
-  at(x,y,angle);
-  line('#ae937a',3,-7,0,5,0);
-  fill('#383146','M-6 -12L4 0L-5 10L0 0Z');
-  line('#ffdd9e',1.8,-5,-9,2,0,-4,7);
-  c.scale(length/36,1);
-  glow(18,-1,28,color,.59,.36);
-  fill(color,'M2 -3L19 -3Q32 -3 38 -10Q30 4 2 4L8 0Z');
-  fill('#f1ffff','M2 3Q27 4 37 -9Q29 0 3 0Z');
-  end();
- }
- return function rogue(h,b,clock,floor,ghost=false){
-  const {sit,lean,angle,off,color,run}=b;
-  at(h.x,floor-h.y,0,h.face,1);
-  if(h.roll>0||h.fall>0){c.translate(0,-25);c.rotate(h.roll>0?-6.28*h.roll/.42:-1.35);c.translate(0,44)}
-  const hip=lean*.36-3,waist=-44+sit*.7,air=h.y>1;
-  for(const s of [-1,1]){
-   const toe=s*(air?21:17+run*18*Math.sin(h.pace)+sit*.42);
-   const y=air?(s>0?-23:-8):-Math.max(0,s*run*19*Math.cos(h.pace));
-   const knee=toe*.76+8+sit*.4+(air?12:0);
-   line(ink,12,hip,waist,knee,y-20);
-   line(ink,9,knee,y-20,toe,y-5);
-   at(toe,y);
-   fill(ink,'M-5 -12L5 -12L6 -6L16 -2L14 0L-6 0Z');
-   line(steel,1,-4,-10,5,-8);end();
-   line(armor,3,knee-5,y-22,knee+5,y-19,knee+4,y-15);
-  }
-  const sy=-67+sit;
-  const rx=lean-30*Math.cos(off),ry=sy+13-22*Math.sin(off);
-  line(ink,8,lean,sy,lean-19,sy+6,rx,ry);
-  edge(rx,ry,Math.PI+off*.9-.32,31,color);
-  at(hip,waist,Math.atan2(lean-hip,waist-sy));
-  fill(ink,'M-10 -25L3 -33L10 -27L15 -17L7 -10L8 4L20 21L2 12L-7 11L-26 24L-16 12L-40 20L-9 0L-6 -11Z');
-  fill(armor,'M-7 -16L-12 -26L-4 -31L7 -23L6 -12L-3 -19Z');
-  line(steel,1,'M-11 -25L-5 -29L6 -24M-10 -21L-4 -25');
-  line('#9e614b',3,-9,-3,9,-7);
-  line('#ffdc94',1,-2,-7,3,-3,7,-8,2,-10,-2,-7);
-  end();
-  scarf(lean,sy-7,57+run*20,clock,0,5,silk);
-  scarf(lean,sy-7,76+run*17,clock,1.26,2.4,'#16818c');
-  at(lean,sy,-.04+lean*.009);
-  fill(ink,'M-16 -6L-23 -4Q-13 -13 -14 -24L-5 -22Q10 -38 23 -18L17 -18L15 -6L8 0L-6 0Z');
-  fill(armor,'M-16 -10Q2 -37 18 -22Q4 -26 -4 -16L9 -21Z');
-  line('#637688',1.3,'M-5 -15Q5 -24 20 -19');
-  fill(silk,'M-13 -10L15 -9L10 1L-10 -2Z');
-  line('#2fa2a0',1,-9,-8,13,-6);
-  mark(color,12,-14,4,-.19);end();
-  const x=(b.handX-h.x)*h.face,y=h.y-b.handY;
-  line(ink,9,lean-2,sy,(x+lean)*.5-4,(y+sy)*.5+9,x,y);
-  line(steel,1,x-5*Math.cos(angle),y-5*Math.sin(angle),x-8*Math.cos(angle)-1,y-8*Math.sin(angle)+4);
-  edge(x,y,angle,Math.hypot(b.x-b.handX,b.y-b.handY),color);
-  if(ghost)glow(0,-45,60,color,.23);
-  end();
- }
 }

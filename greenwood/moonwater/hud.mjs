@@ -12,9 +12,9 @@ export function medallions(brush){
   death:'M-14 -7L-10 5L-6 2L0 14L6 2L10 5L14 -7L5 -2L0 -13L-5 -2ZM0 -5L4 2L0 7L-4 2Z',
   heavy:'M0 -16L12 0L0 16L-12 0ZM0 -8L-5 0L0 8L5 0Z'
  };
- return function draw(k,x,y,r,color,active,ready,seconds){
+ return function draw(k,x,y,r,color,active,ready,seconds,occupied){
   at(x,y);
-  c.globalAlpha=ready?.93:.55;
+  c.globalAlpha=occupied&&!active?.45:ready?.93:.55;
   oval('#080d1a',0,0,r);
   const a=k==='attack';
   glow(0,4,r,a?'#9b4625':color,active?.97:a?.7:.21);

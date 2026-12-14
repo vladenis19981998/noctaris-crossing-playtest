@@ -1,3 +1,4 @@
+import {playerFrames,loadFrames} from './moonwater/frames.mjs';
 import {medallions} from './moonwater/hud.mjs';
 import {cue} from './moonwater/audio.mjs';
 import {brushes,crossingStage} from './moonwater/art.mjs';
@@ -20,7 +21,11 @@ export async function playCrossing(player,roster,finish){
  const roles=roster.map((e,i)=>e.kind==='bandit'?(roster[i-1]?.kind==='bandit'?'brute':'swordsman'):e.kind);
  const bg=new Image();
  bg.src=new URL('./moonwater/valley.png',import.meta.url);
- await bg.decode();
+ const loading=document.createElement('div');
+ loading.style.cssText='position:fixed;inset:0;display:grid;place-content:center;background:#090e1b;color:#ffde9f;font:16px Georgia;z-index:2147483645';
+ loading.textContent='Старая переправа · Подготовка боя…';
+ document.body.append(loading);
+ const [images]=await Promise.all([loadFrames(),bg.decode()]).finally(()=>loading.remove());
  const canvas=document.createElement('canvas');
  canvas.id='old-crossing';
  canvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:2147483646;touch-action:none;background:#171d1f;user-select:none';
@@ -33,7 +38,7 @@ export async function playCrossing(player,roster,finish){
   const role=roles[i],boss=i===roster.length-1;
   const x=({wolf:660,boar:786,spider:1250,swordsman:2080,brute:2240,ranger:2730})[role]+(roles[i-1]===role?112:0);
   const max=Math.round(src.maxHp*(boss?10:role==='brute'?6:4.3));
-  return {y:0,vy:0,x:boss?3430:x,role,src,boss,max,hp:max,face:-1,cd:0,wind:0,hit:0,dead:0,walk:0,turn:0,stun:0};
+  return {y:0,vy:0,x:boss?3430:x,role,src,boss,max,hp:max,face:-1,cd:0,wind:0,hit:0,dead:0,distance:0,fallen:0,walk:0,turn:0,stun:0};
  });
  const arrows=[];
  function sound(block,hard,miss){
@@ -53,10 +58,10 @@ export async function playCrossing(player,roster,finish){
   event('crossing-defense',{blocked});
   if(blocked){hero.brace=.24;return;}
   player.hp=Math.max(0,player.hp-Math.max(2,Math.round((e.src.atk*.56-player.def*.28)*(hard?1.5:1)*(hero.mark>0?1.35:1))));
-  action=null;queued=false;combo=0;hero.mark=mark?4.2:0;hero.inv=.65;hero.hit=hard?.37:.2;
+  action=null;queued=false;combo=0;hero.mark=mark?4.2:0;hero.inv=.74;hero.hit=hard?.37:.2;
   hero.recoil=-side*(hard?284:115);
   hero.hardHit=hard;
-  if(e.role==='brute'){
+  if(e.role==='brute'||e.boss&&!mark){
    hero.fall=.83;hero.vy=220;hero.inv=1.03;
   }
  }
@@ -72,11 +77,29 @@ export async function playCrossing(player,roster,finish){
   const dx=hero.x-e.x,d=Math.abs(dx),bow=e.role==='ranger'&&(!e.boss||phase(e)===1||phase(e)===3&&e.turn%2===0),slow=e.role==='brute';
   const rhythm=enemyRhythm[e.boss?'boss':e.role]||enemyRhythm.swordsman;
   if(e.wind>0){
-   e.wind-=dt; if(e.role==='spider'){e.x+=e.face*dt*160;e.y=58*Math.sin(Math.PI*clamp(e.wind/e.total,0,1));}
+   e.wind-=dt;
+   const progress=clamp(1-e.wind/e.total,0,1);
+   // Late acceleration leaves a window to dodge. Launch distance is fixed at wind-up.
+   const fraction=clamp((progress-e.start)/(1-e.start),0,1);
+   const advance=e.lunge*(.5-.5*Math.cos(Math.PI*fraction));
+   e.x=clamp(e.x+e.face*(advance-e.advanced),42,3730);e.advanced=advance;
+   if(e.role==='spider'||e.role==='wolf'){
+    e.y=(e.role==='spider'?78:29)*Math.sin(Math.PI*fraction);
+   }
    if(e.wind<=0){
     if(e.shooting){
-     for(const delay of e.volley?[0,.34,.68]:[0])arrows.push({x:e.x,dir:e.face,delay,e,mark:e.boss&&!e.volley});
-    }else if(d<(slow?130:90)&&dx*e.face>=(e.role==='spider'?-70:-8)&&hero.y<58)receive(e,-e.face);
+     const height=e.boss?68:76;
+     for(const delay of e.volley?[0,.27,.54]:[0]){
+      arrows.push({x:e.x+e.face*Math.min(d*.5,42),dir:e.face,delay,e,height,mark:e.boss&&!e.volley});
+     }
+    }else{
+     const front=(hero.x-e.x)*e.face;
+     const reach=slow?123:e.boss?118:e.role==='swordsman'?101:85;
+     if(front<reach&&front>=-36&&hero.y<(slow?46:68))receive(e,-e.face);
+     else sound(false,false,true);
+    }
+    if(['boar','brute','spider'].includes(e.role))fx.dust(e.x+e.face*49,e.face,16);
+    event('crossing-strike',{role:form(e),ranged:e.shooting});
     e.recovery=e.recover=rhythm.recover;
     e.cd=e.boss?2.3/phase(e):slow?2.6:1.44;
    }
@@ -84,12 +107,18 @@ export async function playCrossing(player,roster,finish){
   }
   e.face=Math.sign(dx)||e.face;
   if(!e.active&&d>(bow?415:slow?485:275))return;
-  e.active=true;if(d>(bow?348:slow?89:e.role==='spider'?150:63)){
-   e.walk=1;e.x+=e.face*dt*(slow?52:e.boss?156:83);return;
+  e.active=true;
+  const startDistance={spider:169,boar:149,wolf:136,brute:124,swordsman:119};
+  if(d>(bow?333:startDistance[e.role]||140)||(e.cd>0&&!bow&&d>75)){
+   const stride=dt*(slow?63:e.boss?167:e.role==='wolf'?151:108);
+   e.walk=1;e.x+=e.face*stride;e.distance+=stride;return;
   }
   if(e.cd<=0&&wait<=0){
    e.shooting=bow;e.volley=e.boss&&phase(e)===3;e.turn++;
    e.wind=e.total=rhythm.wind/(e.boss?phase(e):1);
+   e.lunge=bow?0:Math.max(0,d-(slow?86:66));
+   e.start=e.role==='spider'?.27:e.role==='boar'?.51:.63;
+   e.advanced=0;
    wait=e.wind+.42;
   }
  }
@@ -106,9 +135,11 @@ export async function playCrossing(player,roster,finish){
  }
  const h=hero,phase=e=>1+Number(e.hp<e.max*.68)+Number(e.hp<e.max*.32);
  let airHits=0,paused=false,energy=100,veil=0,combo=0,expiry=0,dash=0,held=null,chain=0,lastCut=-1;
- const numbers=[],cool={},floor=277;
- const pen=brushes(c),stage=crossingStage(pen,bg,floor),foe=adversaries(pen);
- const rogue=dancer(pen),fx=effects(pen,floor);
+ const numbers=[],cool={},floor=284;
+ let focus=0;
+ const pen=brushes(c),stage=crossingStage(pen,bg,floor),art=playerFrames(pen,images);
+ const foe=adversaries(pen,art);
+ const rogue=dancer(pen,art),fx=effects(pen,floor);
  const {line,fill,glow,at,end,mark}=pen;
  const medallion=medallions(pen);
  function press(k,from){
@@ -134,7 +165,7 @@ export async function playCrossing(player,roster,finish){
   }
   if(k==='slam')h.vy=-795;
   if(k==='shadow')h.inv=.32;
-  action={k,t:0,hits:new Map(),from};
+  h.guardTime=1.1;action={k,t:0,hits:new Map(),from};
  }
  function steer(e){
   const x=e.offsetX*w/canvas.clientWidth-90,y=e.offsetY*400/canvas.clientHeight-316;
@@ -199,7 +230,9 @@ export async function playCrossing(player,roster,finish){
       e.armor=clock+2.6;e.cd=0;e.stun=0;e.recover=0;wait=0;
       e.launched=false;e.y=e.vy=0;e.face=-h.face;
      }
-     if(!(e.armor>clock)){e.wind=0;e.hit=.16;e.stun=e.boss?.105:.29;}
+     if(!(e.armor>clock)){
+      e.wind=0;e.recover=0;e.hit=.16;e.stun=e.boss?.105:.29;
+     }
      e.recoil=h.face*push*(e.boss?4:11);
      if(a.k==='venom')e.poison=3;
      if(e.armor>clock){e.recoil=0}
@@ -223,22 +256,30 @@ export async function playCrossing(player,roster,finish){
   fx.update(dt);clock+=dt;wait-=dt;veil-=dt;dash-=dt;
   energy=Math.min(100,energy+dt*6);
   if(clock>expiry)combo=0;
-  for(const k of ['fall','hit','roll','inv','cd','mark'])h[k]=(h[k]||0)-dt;
+  for(const k of ['fall','hit','roll','inv','cd','mark','land','guardTime'])h[k]=(h[k]||0)-dt;
   if(!action&&held!==null)press('attack');
   if(!action&&dash<=0&&h.roll<=0&&Math.abs(axis)>.1)h.face=Math.sign(axis);
   let speed=h.fall>0?0:dash>0?780*h.face:h.roll>0?277*h.face:action?.k==='shadow'?230*h.face:axis*(action?61:174);
   if(dash>0||['shadow','death','third'].includes(action?.k))fx.echo(h,pose(h,action,clock),clock);
   if(h.roll<=0&&dash<=0&&h.y<42&&enemies.some(e=>e.hp&&e.y<42&&(e.x-h.x)*Math.sign(speed)>0&&Math.abs(e.x-h.x)<54))speed=0;
-  h.speed=speed;h.pace+=speed*dt/19;
+  h.speed=speed;
+  const previousStep=Math.floor(h.pace);
+  h.pace+=Math.abs(speed)*dt/41;
+  if(!h.y&&previousStep!==Math.floor(h.pace))fx.dust(h.x,h.face,dash>0?9:3);
   h.x=clamp(h.x+(speed+(h.recoil||0))*dt,42,3730);
   h.recoil=(h.recoil||0)*Math.exp(-10*dt);
-  h.y=Math.max(0,h.y+(h.vy-=1040*dt)*dt);if(!h.y){h.vy=0;airHits=0}
+  const airborne=h.y>0;
+  h.y=Math.max(0,h.y+(h.vy-=1040*dt)*dt);
+  if(!h.y){
+   if(airborne){h.land=.14;fx.dust(h.x,h.face,action?.k==='slam'?18:7)}
+   h.vy=0;airHits=0;
+  }else if(h.vy>0)h.land=0;
   if(action)swing(action,dt);
   for(const e of enemies){
    if(e.poison>0){e.poison-=dt;e.hp=Math.max(0,e.hp-10*dt)}
    if(e.launched){
     e.y=Math.max(0,e.y+(e.vy-=1040*dt)*dt);
-    if(!e.y){e.launched=false;e.stun=.51;e.fallen=.51}
+    if(!e.y){e.launched=false;e.stun=.51;e.fallen=.51;fx.dust(e.x,e.face,10)}
    }
    e.fallen=(e.fallen||0)-dt;
    enemy(e,dt);
@@ -248,10 +289,12 @@ export async function playCrossing(player,roster,finish){
    const a=arrows[i];
    if((a.delay-=dt)>0)continue;
    a.x+=a.dir*dt*345;
-   if(Math.abs(hero.x-a.x)<19&&hero.y<55&&!down){
+   if(Math.abs(hero.x-a.x)<19&&hero.y<a.height+4&&(!down||hero.y)){
     receive(a.e,-a.dir,a.mark);arrows.splice(i,1);
    }else if(a.x<0||a.x>3776)arrows.splice(i,1);
   }
+  const target=enemies.find(e=>e.hp&&Math.abs(e.x-h.x)<199);
+  focus+=((target?1:0)-focus)*(1-Math.exp(-4.5*dt));
   if(!found&&Math.abs(hero.x-1660)<38&&down){
    found=true;player.hp=Math.min(player.maxHp,player.hp+Math.ceil(player.maxHp*.32));player.gold+=8;
   }
@@ -260,7 +303,8 @@ export async function playCrossing(player,roster,finish){
  }
  const ice='#7bfff6',gold='#ffd392';
  function enemyBar(e){
-  const top=Math.max(26,floor-e.y-bodies[form(e)].height-10);
+  const height=bodies[form(e)].height+((e.wind>0||e.recover>0)&&e.role==='boar'?20:0);
+  const top=Math.max(32,floor-e.y-height-13);
   const x=e.x,width=e.boss?112:53;
   bar(x-width/2,top,width,e.hp/e.max,'#ec5650');
   if(e.wind>0)bar(x-width/2,top+7,width,1-e.wind/e.total,gold);
@@ -271,19 +315,26 @@ export async function playCrossing(player,roster,finish){
   const dpr=Math.min(Math.max(1.5,devicePixelRatio),2);
   if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(400*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(400*dpr)}
   c.setTransform(dpr,0,0,dpr,0,0);c.save();
-  const zoom=1+Math.min(.044,Math.max(0,freeze)*.58);
+  const zoom=1+.145*focus+Math.min(.045,Math.max(0,freeze)*.55);
   c.translate((h.x-cam)*(1-zoom),(floor-h.y-52)*(1-zoom));
   c.scale(zoom,zoom);
   c.translate(-cam+freeze*55*Math.sin(freeze*314),freeze*39*Math.cos(freeze*310));
   const boss=enemies[enemies.length-1];
   stage(cam,w,clock,found,boss.active?phase(boss)-1:0);
   if(!found&&Math.abs(h.x-1660)<100)label('↓ Тайник',1660,209);
-  const visible=enemies.filter(e=>Math.abs(e.x-cam-w/2)<w/2+170&&e.dead<.56);
+  const visible=enemies.filter(e=>Math.abs(e.x-cam-w/2)<w/2+170&&e.dead<.85);
   for(const e of visible)foe(e,clock,floor,phase(e));
   for(const a of arrows)if(a.delay<=0){
-   at(a.x,floor-44,0,a.dir,1);
-   glow(-10,0,38,'#ff5533',.9,.21);line('#ffcb6e',2,-43,0,0,0);
-   fill('#fffded','M-12 -4L5 0L-12 4L-8 0Z');end();
+   at(a.x,floor-a.height,0,a.dir,1);
+   if(a.e.boss){
+    glow(-12,0,72,'#ff4324',.92,.56);
+    fill('#ff9922','M-16 -46Q24 0 -16 46Q-3 0 -16 -46Z');
+    line('#fff0b8',2,'M-13 -37Q15 0 -13 37');
+   }else{
+    glow(-10,0,42,'#ffe673',.85,.19);line('#ffe599',2,-43,0,0,0);
+    fill('#fffded','M-12 -4L5 0L-12 4L-8 0Z');
+   }
+   end();
   }
   for(const g of fx.echoes){
    c.globalAlpha=g.time<.001?0:(1-g.time/g.life)*.39;rogue(g.h,g.b,g.t,floor,true);
@@ -292,7 +343,7 @@ export async function playCrossing(player,roster,finish){
   if(veil>0)fx.wards(h.x,h.y,clock,veil);
   const b=pose(h,action,clock);
   fx.spells(h,b,action);
-  c.globalAlpha=h.inv>0?.81:1;
+  c.globalAlpha=h.inv>0?.87:1;
   rogue(h,b,clock,floor);
   c.globalAlpha=1;
   fx.show();
@@ -313,10 +364,7 @@ export async function playCrossing(player,roster,finish){
   line('#ae9155',1,'M0 64H211L219 58H236');
   line('#ae9155',1,w,60,w-199,60,w-205,54,w-225,54);
 
-  at(32,34);
-  circle(0,0,25,'#265560',gold);
-  fill('#050b16','M-22 8Q-15 -13 0 -21L16 -11L21 -4L14 -4L9 16L-9 19Z');
-  line('#389a9f',2,-15,4,10,9);mark(ice,8,-2,5,-.4);end();
+  art.portrait();
   label('Разбойница   •   Ур. '+player.level,140,18,14,gold);
   bar(66,28,155,player.hp/player.maxHp,'#f14357');bar(66,44,155,energy/100,ice);
   const two=x=>String(Math.floor(x)).padStart(2,'0');
@@ -332,9 +380,10 @@ export async function playCrossing(player,roster,finish){
   for(const [k,s,dx,dy,r] of buttons){
    const x=w-dx,y=400-dy,i=skills.indexOf(k),color=['#bc95ff','#b0f480','#e6ceff','#ff678e'][i]||gold;
    const ready=!(energy<cost[i]||cool[k]>clock);
-   medallion(k,x,y,r,color,k==='attack'?held!==null:k===action?.k,ready,cool[k]-clock);
+   const occupied=y<floor+5&&enemies.some(e=>e.hp&&Math.abs(e.x-cam-x)<75);
+   medallion(k,x,y,r,color,k==='attack'?held!==null:k===action?.k,ready,cool[k]-clock,occupied);
   }
-  if(clock<7&&!paused){
+  if(clock<5&&!paused){
    label('↑ + атака   •   подброс',w/2-13,350,13);
    label('↓ + атака в воздухе   •   удар вниз',w/2-13,371,13);
   }

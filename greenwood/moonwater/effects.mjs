@@ -4,13 +4,20 @@ export function effects(brush,floor){
  const beats=[],shards=[],swaths=[],echoes=[];
  let stream=null;
  function hit(x,y,tint,hard,dir,angle,k){
-  const size=hard?1.26:.9;
+  const size=hard?1.08:.79;
   beats.push({x,y,tint,dir,angle,k,size,time:0});
   for(let i=0;i<24*size;i++){
    const a=angle+(Math.random()-.5)*(i%2?6.28:1.55);
    const v=(75+Math.random()*396)*size;
    shards.push({x,y,vx:Math.cos(a)*dir*v,vy:-Math.sin(a)*v,
     life:.18+.38*Math.random(),time:0,color:[tint,'#ffb74e','#fffaaf','#ffffff','#a11438'][i%5],kind:i%7});
+  }
+ }
+ function dust(x,dir,count){
+  for(let i=0;i<count;i++){
+   const k=i/(count+1);
+   shards.push({x:x-5*dir,y:3,vx:-dir*(24+156*Math.random()),vy:44+104*k,
+    life:.15+.21*k,time:0,color:i%4?'#746256':'#ffe99a',kind:i%2?0:1});
   }
  }
  function update(dt){
@@ -148,10 +155,11 @@ export function effects(brush,floor){
   for(const p of shards){
    const u=p.time/p.life;
    c.globalAlpha=(1-u)**.75;
+   if(p.y<0)continue;
    if(p.kind===0)oval('#170d2588',p.x,floor-p.y,2+12*u);
    else slash(p.x,floor-p.y,(p.kind===2?18:8)*(1-u)+2,Math.atan2(-p.vy,p.vx),p.color);
   }
   c.globalAlpha=1;
  }
- return {hit,update,trace,echo,echoes,wards,spells,show};
+ return {dust,hit,update,trace,echo,echoes,wards,spells,show};
 }
