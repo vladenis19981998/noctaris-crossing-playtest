@@ -203,7 +203,7 @@ function beginCampaignBattle(id,replay=false,difficulty=1,site=null){
  $('campaign-battle-title').textContent=name+(site?' · лесная вылазка':' · '+difficulty+' ★'+(trialReplay?' · повторное прохождение':''));
  $('campaign-frame').title='Сражение · '+name;
  $('campaign-battle').hidden=false;setInert(true);
- loadCampaignFrame('../index.html?greenwoodTrial='+trialToken+'&greenwoodNode='+id+(id===2&&!site&&artParams.get('crossing')==='1'?'&crossing=1':'')+'&greenwoodStars='+difficulty+(trialReplay?'&greenwoodReplay=1':'')+(id===1&&!replay&&!site&&campaignState?'&greenwoodResume=1':'')+(site?'&greenwoodGrind='+encodeURIComponent(site.id)+'&greenwoodGrindName='+encodeURIComponent(site.name):'')+'&v='+(id===3?'ruins-provisions-1':id===4?'grove-trail-1':'reynar-first-1')+warriorPixelQuery+inspectionQuery);
+ loadCampaignFrame('../index.html?greenwoodTrial='+trialToken+'&greenwoodNode='+id+(id===2&&!site&&artParams.get('crossing')==='1'?'&crossing=1':'')+'&greenwoodStars='+difficulty+(trialReplay?'&greenwoodReplay=1':'')+(id===1&&!replay&&!site&&campaignState?'&greenwoodResume=1':'')+(site?'&greenwoodGrind='+encodeURIComponent(site.id)+'&greenwoodGrindName='+encodeURIComponent(site.name):'')+'&v='+(id===2&&artParams.get('crossing')==='1'?'crossing-release-6':id===3?'ruins-provisions-1':id===4?'grove-trail-1':'reynar-first-1')+warriorPixelQuery+inspectionQuery);
 }
 window.noctarisSaveGreenwoodQuestKills=(source,token,node,grind,difficulty,counts)=>{
  if(!campaignMode||!trialToken||trialCasemates||trialSwamp||trialRidge||
