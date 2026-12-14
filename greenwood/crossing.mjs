@@ -1,3 +1,5 @@
+import {bodyBounds,crossingContact} from './crossing-contact.mjs';
+
 const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
 const heroPath='assets/heroes/starter-warrior-pixel/';
 async function image(src){
@@ -10,7 +12,7 @@ async function actor(kind){
  const base=kind==='hero'?heroPath:'assets/pixel/actors/'+kind+'/';
  const m=await (await fetch(base+'manifest.json')).json();
  const clips={};
- const names=m.clips?'idle run walk attack combo_heavy heavy_attack block hurt dead dash shield_bash':'idle run attack hurt dead heavy_attack';
+ const names=m.clips?'idle':'idle run attack hurt dead heavy_attack';
  await Promise.all(names.split(' ').map(async name=>{
   if(m.clips){
    const spec=m.clips[name];
@@ -22,7 +24,7 @@ async function actor(kind){
   }
  }));
  if(kind==='hero'){
-  await Promise.all(['combo','actions','reactions'].map(async pack=>{
+  await Promise.all(['combo','actions','reactions','movement'].map(async pack=>{
    const frames=await Promise.all(Array.from({length:12},(_,i)=>image(base+'crossing-'+pack+'/pose-'+i+'.png')));
    clips['crossing_'+pack]={frames,px:192,py:272};
   }));
@@ -32,19 +34,19 @@ async function actor(kind){
 // Each move owns the timing of its poses, contact, and recovery.
 const moves={
  light:{clip:'crossing_combo',poses:[0,1,2,3,4],hitPose:3,hit:.38,end:.58,queue:.27,chain:.51,next:'second',
-  reach:108,power:1,step:12,stop:.045,push:7,arc:[[28,148],[128,132],[107,45],[100,91]]},
+  power:1,step:12,stop:.045,push:7,arc:[[28,148],[128,132],[107,45],[100,91]]},
  second:{clip:'crossing_combo',poses:[4,5,6,7],hitPose:2,hit:.25,end:.46,queue:.14,chain:.36,next:'third',
-  reach:116,power:1,step:15,stop:.049,push:8,arc:[[21,83],[94,108],[121,62],[92,73]]},
+  power:1,step:15,stop:.049,push:8,arc:[[21,83],[94,108],[121,62],[92,73]]},
  third:{clip:'crossing_combo',poses:[7,8,9,10,11],hitPose:2,hit:.30,end:.62,
-  reach:128,power:1.35,step:22,stop:.082,push:32,arc:[[15,48],[99,-12],[132,31],[86,13]],ground:true},
+  power:1.35,step:22,stop:.082,push:32,arc:[[15,48],[99,-12],[132,31],[86,13]],ground:true},
  heavy:{clip:'crossing_actions',poses:[0,1,2,3,7],hitPose:2,hit:.64,end:1.06,
-  reach:137,power:2.7,step:33,stop:.092,push:44,arc:[[35,153],[145,132],[137,21],[114,73]]},
+  power:2.7,step:33,stop:.092,push:44,arc:[[35,153],[145,132],[137,21],[114,73]]},
  air:{clip:'crossing_actions',poses:[4,5,5,7],hitPose:1,hit:.21,end:.46,
-  reach:116,power:1.45,step:0,stop:.052,push:14,arc:[[22,109],[111,111],[114,26],[88,65]]},
+  power:1.45,step:0,stop:.052,push:14,arc:[[22,109],[111,111],[114,26],[88,65]]},
  slam:{clip:'crossing_actions',poses:[5,6,6,7],hitPose:1,hit:.01,end:.48,
-  reach:155,power:2.2,step:0,stop:.09,push:43,ground:true},
+  power:2.2,step:0,stop:.09,push:43,ground:true},
  skill:{clip:'crossing_actions',poses:[8,9,10,7],hitPose:2,hit:.29,end:.66,
-  reach:144,power:2,step:17,stop:.058,push:24}
+  power:2,step:17,stop:.058,push:24}
 };
 const enemyRhythm={
  wolf:{wind:.63,recover:.24},boar:{wind:.79,recover:.31},spider:{wind:.68,recover:.26},
@@ -132,10 +134,11 @@ export async function playCrossing(player,roster,finish){
  };
  function event(type,detail){canvas.dispatchEvent(new CustomEvent(type,{detail}));}
  function strike(key){
-  const {reach,power,push,stop}=moves[key],hard=push>=30;
+  const {power,push,stop}=moves[key],hard=push>=30;
   for(const e of enemies){
-   const d=(e.x-hero.x)*hero.face;
-   if(!e.hp||Math.abs(d)>reach||(key!=='slam'&&d< -18)||hero.y>99)continue;
+   if(!e.hp)continue;
+   const contact=crossingContact(key,hero,e);
+   if(!contact)continue;
    const damage=Math.max(3,Math.round((player.atk-e.src.def*.45)*power));
    e.hp=Math.max(0,e.hp-damage);
    const shieldBreak=key==='skill';
@@ -147,7 +150,7 @@ export async function playCrossing(player,roster,finish){
     e.stun=shieldBreak?(e.boss?.48:1.04):(e.boss?.18:.52);e.wind=0;
 
    }
-   burst(e.x-Math.sign(d*hero.face)*14,hero.y+([ 'wolf','boar','spider'].includes(e.role)?31:key==='third'?38:70),false,hard,stop);
+   burst(contact.x,contact.y,false,hard,stop);
    event('crossing-hit',{key,damage,hp:e.hp});
   }
  }
@@ -212,7 +215,11 @@ export async function playCrossing(player,roster,finish){
   }
   hero.x=clamp(hero.x,46,3730);
   const wasMoving=hero.moving;
-  hero.moving=hero.x!==old;hero.pace+=Math.abs(hero.x-old);
+  hero.moving=hero.x!==old;
+  if(hero.moving&&hero.roll<=0){
+   const running=Math.abs(axis)>.68;
+   hero.pace=(hero.pace+Math.abs(hero.x-old)/(running?84:57))%1;
+  }
   if(wasMoving&&!hero.moving&&!hero.y&&!action)hero.brake=.12;
   if(hero.recoil){
    hero.x=clamp(hero.x+hero.recoil*dt,46,3730);
@@ -326,8 +333,8 @@ export async function playCrossing(player,roster,finish){
   else if(hero.guard||down){state='crossing_actions';i=hero.brace>0?9:hero.guard?8:11;}
   else if(hero.y){state='crossing_actions';i=hero.vy>0?4:5;}
   else if(hero.land>0){state='crossing_actions';i=7;}
-  else if(hero.brake>0&&!hero.moving){state='crossing_reactions';i=3;}
-  else if(hero.moving){state=Math.abs(axis)>.68?'run':'walk';i=Math.floor(hero.pace/11)%8;}
+  else if(hero.brake>0&&!hero.moving){state='crossing_movement';i=hero.brake>.053?10:11;}
+  else if(hero.moving){state='crossing_movement';i=(Math.abs(axis)>.68?4:0)+Math.floor(hero.pace*4);}
   drawActor('hero',hero.x,hero.y,hero.face,state,i);
  }
  function paint(){
@@ -342,12 +349,21 @@ export async function playCrossing(player,roster,finish){
   }
   for(const e of enemies){
    if(e.x<cam-140||e.x>cam+w+140)continue;
-   const h=({brute:132,spider:63,boar:77,wolf:75})[e.role]||112;
+   const h=(bodyBounds[e.role]||bodyBounds.swordsman).height;
    const open=e.hp&&e.open>clock;
    const attacking=e.wind>0||e.recover>0;
-   const state=!e.hp?'dead':open||e.hit>0?'hurt':attacking?'attack':e.walk?'run':'idle';
-   const count=(art[e.role][state]||art[e.role].idle).frames.length;
-   const frame=!e.hp?e.dead*10:open?count-1:state==='attack'?(e.wind>0?(count-1)*(1-e.wind/e.total):count-1):Math.floor(clock*(e.walk?11:6))%count;
+   const attackClip=e.role==='brute'&&art[e.role].heavy_attack?'heavy_attack':'attack';
+   const state=!e.hp?'dead':open||e.hit>0?'hurt':attacking?attackClip:e.walk?'run':'idle';
+   const clip=art[e.role][state]||art[e.role].idle;
+   const count=clip.frames.length;
+   let frame=Math.floor(clock*(e.walk?11:6))%count;
+   if(!e.hp)frame=e.dead*10;
+   else if(open)frame=count-1;
+   else if(attacking&&state===attackClip){
+    const contact=clip.hitFrame??Math.floor(count*.56);
+    const recovery=(enemyRhythm[e.boss?'boss':e.role]||enemyRhythm.swordsman).recover;
+    frame=e.wind>0?contact*(1-e.wind/e.total):contact+(count-contact)*(1-e.recover/recovery);
+   }
    drawActor(e.role,e.x,0,e.face,state,frame,h);
    if(!e.hp)continue;
    if(open){
