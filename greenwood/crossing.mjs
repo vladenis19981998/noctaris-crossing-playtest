@@ -22,8 +22,10 @@ async function actor(kind){
   }
  }));
  if(kind==='hero'){
-  const frames=await Promise.all(Array.from({length:12},(_,i)=>image(base+'crossing-combo/pose-'+i+'.png')));
-  clips.crossing_combo={frames,px:192,py:272};
+  await Promise.all(['combo','actions','reactions'].map(async pack=>{
+   const frames=await Promise.all(Array.from({length:12},(_,i)=>image(base+'crossing-'+pack+'/pose-'+i+'.png')));
+   clips['crossing_'+pack]={frames,px:192,py:272};
+  }));
  }
  return clips;
 }
@@ -35,14 +37,19 @@ const moves={
   reach:116,power:1,step:15,stop:.049,push:8,arc:[[21,83],[94,108],[121,62],[92,73]]},
  third:{clip:'crossing_combo',poses:[7,8,9,10,11],hitPose:2,hit:.30,end:.62,
   reach:128,power:1.35,step:22,stop:.082,push:32,arc:[[15,48],[99,-12],[132,31],[86,13]],ground:true},
- heavy:{clip:'heavy_attack',poses:[0,1,2,3,4,5,6,7,8,9,10,11],hitPose:7,hit:.64,end:1.06,
+ heavy:{clip:'crossing_actions',poses:[0,1,2,3,7],hitPose:2,hit:.64,end:1.06,
   reach:137,power:2.7,step:33,stop:.092,push:44,arc:[[35,153],[145,132],[137,21],[114,73]]},
- air:{clip:'attack',poses:[0,1,2,3,4,5,6,7],hitPose:4,hit:.21,end:.46,
+ air:{clip:'crossing_actions',poses:[4,5,5,7],hitPose:1,hit:.21,end:.46,
   reach:116,power:1.45,step:0,stop:.052,push:14,arc:[[22,109],[111,111],[114,26],[88,65]]},
- slam:{clip:'heavy_attack',poses:[6,7,8,9,10,11],hitPose:1,hit:.01,end:.48,
+ slam:{clip:'crossing_actions',poses:[5,6,6,7],hitPose:1,hit:.01,end:.48,
   reach:155,power:2.2,step:0,stop:.09,push:43,ground:true},
- skill:{clip:'shield_bash',poses:[0,1,2,3,4,5,6,7],hitPose:4,hit:.29,end:.66,
+ skill:{clip:'crossing_actions',poses:[8,9,10,7],hitPose:2,hit:.29,end:.66,
   reach:144,power:2,step:17,stop:.058,push:24}
+};
+const enemyRhythm={
+ wolf:{wind:.63,recover:.24},boar:{wind:.79,recover:.31},spider:{wind:.68,recover:.26},
+ swordsman:{wind:.63,recover:.34},brute:{wind:1.22,recover:.63},
+ ranger:{wind:.96,recover:.41},boss:{wind:1.57,recover:.71}
 };
 const buttons=[
  ['light','⚔',61,67,31],['heavy','◆',63,137,24],['block','◈',132,55,26],
@@ -91,7 +98,7 @@ export async function playCrossing(player,roster,finish){
   action={key,t:0,done:false,advance:0};queued=false;
  }
  function press(key){
-  if(ending||hero.roll>0||(hero.hit>0&&!action&&key!=='light'))return;
+  if(ending||hero.roll>0||hero.fall>0||(hero.hit>0&&!action&&key!=='light'))return;
   if(key==='block'){if(!action&&!hero.y)hero.guard=true;return;}
   if(hero.guard)return;
   if(action){
@@ -100,14 +107,14 @@ export async function playCrossing(player,roster,finish){
    return;
   }
   if(key==='roll'){if(!hero.y){hero.roll=.48;hero.inv=.39;}return;}
-  if(key==='skill'){if(hero.cd>0)return;hero.cd=6;}
+  if(key==='skill'){if(hero.cd>0||hero.y)return;hero.cd=6;}
   if(hero.y&&key==='heavy'){hero.vy=-790;begin('slam');return;}
   begin(hero.y?'air':key);
  }
  function steer(e){
   const x=e.offsetX*400/canvas.clientHeight-85,y=e.offsetY*400/canvas.clientHeight-312;
   axis=clamp(x/50,-1,1);down=y>29;
-  if(y< -30&&!up&&!hero.y&&!action&&!hero.guard&&hero.roll<=0)hero.vy=470;
+  if(y< -30&&!up&&!hero.y&&!action&&!hero.guard&&hero.roll<=0&&!(hero.fall>0)&&hero.hit<=0)hero.vy=470;
   up=y< -30;
  }
  canvas.onpointerdown=e=>{
@@ -136,6 +143,7 @@ export async function playCrossing(player,roster,finish){
    if(shieldBreak)e.open=clock+(e.boss?.48:1.04);
    e.recoil=(Math.sign(e.x-hero.x)||hero.face)*push*(e.boss?.35:1)*12;
    if(hard||key==='skill'){
+    e.recover=0;
     e.stun=shieldBreak?(e.boss?.48:1.04):(e.boss?.18:.52);e.wind=0;
 
    }
@@ -151,7 +159,14 @@ export async function playCrossing(player,roster,finish){
   if(blocked){hero.brace=.24;return;}
   player.hp=Math.max(0,player.hp-Math.max(2,Math.round((e.src.atk*.56-player.def*.28)*(hard?1.5:1)*(hero.mark>0?1.35:1))));
   hero.mark=mark?4.2:0;hero.inv=.65;hero.hit=hard?.37:.2;
-  hero.x=clamp(hero.x-side*(hard?33:12),46,3730);if(e.role==="brute"||action?.key==='heavy')action=null;
+  hero.recoil=-side*(hard?284:115);
+  hero.hardHit=hard;
+  if(e.role==='brute'){
+   hero.fall=.83;hero.vy=220;hero.inv=1.03;
+   action=null;queued=false;hero.guard=false;
+  }else if(action?.key==='heavy'){
+   action=null;queued=false;
+  }
  }
  function enemy(e,dt){
   if(e.recoil){
@@ -160,15 +175,17 @@ export async function playCrossing(player,roster,finish){
    if(Math.abs(e.recoil)<1)e.recoil=0;
   }
   if(!e.hp){e.dead+=dt;return;}
-  e.hit-=dt;e.stun-=dt;e.cd-=dt;e.walk=0;
-  if(e.stun>0)return;
+  e.hit-=dt;e.stun-=dt;e.cd-=dt;e.walk=0;e.recover=(e.recover||0)-dt;
+  if(e.stun>0||e.recover>0)return;
   const dx=hero.x-e.x,d=Math.abs(dx),bow=e.role==='ranger',slow=e.role==='brute';
+  const rhythm=enemyRhythm[e.boss?'boss':e.role]||enemyRhythm.swordsman;
   if(e.wind>0){
    e.wind-=dt;
    if(e.wind<=0){
     if(bow){
      for(const delay of e.volley?[0,.34,.68]:[0])arrows.push({x:e.x,dir:e.face,delay,e,mark:e.boss&&!e.volley});
     }else if(d<(slow?130:90)&&dx*e.face>=-8&&hero.y<58)receive(e,-e.face);
+    e.recover=rhythm.recover;
     e.cd=e.boss?2.3:slow?2.6:1.44;
    }
    return;
@@ -180,22 +197,35 @@ export async function playCrossing(player,roster,finish){
   }
   if(e.cd<=0&&wait<=0){
    e.volley=e.boss&&e.turn++%2===1;
-   e.wind=e.total=e.boss?1.57:slow?1.22:bow?.96:.63;
+   e.wind=e.total=rhythm.wind;
    wait=e.wind+.42;
   }
  }
  function step(dt){
   clock+=dt;wait-=dt;
-  for(const k of ['inv','hit','roll','cd','mark','brace'])hero[k]=(hero[k]||0)-dt;
+  for(const k of ['inv','hit','roll','cd','mark','brace','fall','land','brake'])hero[k]=(hero[k]||0)-dt;
   const old=hero.x;
   if(hero.roll>0)hero.x+=hero.face*313*dt;
-  else if(Math.abs(axis)>.16&&!down&&!hero.guard&&hero.hit<=0){
+  else if(Math.abs(axis)>.16&&!down&&!hero.guard&&hero.hit<=0&&hero.fall<=0){
    if(!action)hero.face=Math.sign(axis);
    hero.x+=Math.sign(axis)*(Math.abs(axis)>.68?137:66)*dt*(action?.key==='heavy'?.12:action?.48:1);
   }
   hero.x=clamp(hero.x,46,3730);
+  const wasMoving=hero.moving;
   hero.moving=hero.x!==old;hero.pace+=Math.abs(hero.x-old);
-  hero.vy-=1140*dt;hero.y=Math.max(0,hero.y+hero.vy*dt);if(!hero.y)hero.vy=0;
+  if(wasMoving&&!hero.moving&&!hero.y&&!action)hero.brake=.12;
+  if(hero.recoil){
+   hero.x=clamp(hero.x+hero.recoil*dt,46,3730);
+   hero.recoil*=Math.exp(-10*dt);
+   if(Math.abs(hero.recoil)<1)hero.recoil=0;
+  }
+  const wasAirborne=hero.y>0;
+  hero.vy-=1140*dt;
+  hero.y=Math.max(0,hero.y+hero.vy*dt);
+  if(!hero.y){
+   if(wasAirborne&&!action)hero.land=.15;
+   hero.vy=0;
+  }
   if(action&&!(hero.y&&action.key==='slam')){
    const a=action,move=moves[a.key];
    a.t+=dt;
@@ -256,15 +286,19 @@ export async function playCrossing(player,roster,finish){
  }
  function drawHero(){
   let state='idle',i=Math.floor(clock*6)%6;
-  if(!player.hp){state='dead';i=ending*8;}
-  else if(hero.hit>0&&!action){state='hurt';i=3-hero.hit*8;}
+  if(!player.hp){state='crossing_reactions';i=ending<.18?7:ending<.38?10:11;}
+  else if(hero.fall>0){
+   state='crossing_reactions';
+   i=hero.y?6:hero.fall>.43?7:hero.fall>.19?8:9;
+  }
+  else if(hero.hit>0&&!action){state='crossing_reactions';i=hero.hardHit?5:4;}
   else if(action){
    const {t}=action;
    const move=moves[action.key],{hit,hitPose,poses}=move;
    state=move.clip;
    const phase=queued?move.chain:move.end;
    const cel=t<hit?hitPose*t/hit:hitPose+(poses.length-hitPose)*(t-hit)/(phase-hit);
-   i=poses[clamp(Math.floor(cel),0,poses.length-1)];
+   i=action.key==='slam'&&hero.y?5:poses[clamp(Math.floor(cel),0,poses.length-1)];
    if(move.arc&&t>hit-.035&&t<hit+.14){
     const [[ax,ay],[bx,by],[cx,cy],[ix,iy]]=move.arc;
     const age=clamp((t-hit+.035)/.175,0,1);
@@ -288,9 +322,11 @@ export async function playCrossing(player,roster,finish){
     c.ellipse(x,307,28+age*62,2+age*3,0,0,Math.PI*2);c.fill();
     c.restore();
    }
-  }else if(hero.roll>0){state='dash';i=(.48-hero.roll)*24;}
-  else if(hero.guard||down){state='block';i=hero.brace>0?7:down?3:5;}
-  else if(hero.y){state='heavy_attack';i=hero.vy>0?4:6;}
+  }else if(hero.roll>0){state='crossing_reactions';i=hero.roll>.36?0:hero.roll>.15?1:2;}
+  else if(hero.guard||down){state='crossing_actions';i=hero.brace>0?9:hero.guard?8:11;}
+  else if(hero.y){state='crossing_actions';i=hero.vy>0?4:5;}
+  else if(hero.land>0){state='crossing_actions';i=7;}
+  else if(hero.brake>0&&!hero.moving){state='crossing_reactions';i=3;}
   else if(hero.moving){state=Math.abs(axis)>.68?'run':'walk';i=Math.floor(hero.pace/11)%8;}
   drawActor('hero',hero.x,hero.y,hero.face,state,i);
  }
@@ -308,9 +344,10 @@ export async function playCrossing(player,roster,finish){
    if(e.x<cam-140||e.x>cam+w+140)continue;
    const h=({brute:132,spider:63,boar:77,wolf:75})[e.role]||112;
    const open=e.hp&&e.open>clock;
-   const state=!e.hp?'dead':open?'hurt':e.wind>0?'attack':e.hit>0?'hurt':e.walk?'run':'idle';
+   const attacking=e.wind>0||e.recover>0;
+   const state=!e.hp?'dead':open||e.hit>0?'hurt':attacking?'attack':e.walk?'run':'idle';
    const count=(art[e.role][state]||art[e.role].idle).frames.length;
-   const frame=!e.hp?e.dead*10:open?count-1:e.wind>0?count*(1-e.wind/e.total):Math.floor(clock*(e.walk?11:6))%count;
+   const frame=!e.hp?e.dead*10:open?count-1:state==='attack'?(e.wind>0?(count-1)*(1-e.wind/e.total):count-1):Math.floor(clock*(e.walk?11:6))%count;
    drawActor(e.role,e.x,0,e.face,state,frame,h);
    if(!e.hp)continue;
    if(open){
