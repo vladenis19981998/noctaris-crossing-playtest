@@ -39,14 +39,14 @@ const normalCampaignKey=artParams.get('lootTest')==='1'?'noctaris_loot_equipment
 const inspectionMode=campaignMode&&artParams.get('inspect')==='1';
 const inspectionQuery=inspectionMode?'&inspect=1':'';
 const crossingProfile=campaignMode&&artParams.get('crossing')==='1'&&artParams.get('testHero')==='1';
-const campaignKey=crossingProfile?'noctaris_crossing_preview_v1':inspectionMode?normalCampaignKey+':inspection-v1':normalCampaignKey;
+const campaignKey=crossingProfile?'noctaris_silhouette_v1':inspectionMode?normalCampaignKey+':inspection-v1':normalCampaignKey;
 // The normal campaign keeps the same save key as the old persist=1 mode.
 // A developer can still request an isolated in-memory session with persist=0.
 const persistCampaign=campaignMode&&new URLSearchParams(location.search).get('persist')!=='0';
 const campaignStorage=createCampaignStorage({persistent:persistCampaign,storage:()=>window.localStorage});
 if(crossingProfile&&campaignStorage.getItem(campaignKey)===null){
  campaignStorage.setItem(campaignKey,JSON.stringify({
-  version:2,completed:[1],player:{class:'warrior',level:2,hp:100,gold:10,inventory:[],equipment:{},xp:0}
+  version:2,completed:[1],player:{class:'rogue',level:2,hp:100,gold:10,inventory:[],equipment:{},xp:0}
  }));
 }
 if(inspectionMode){
@@ -203,7 +203,7 @@ function beginCampaignBattle(id,replay=false,difficulty=1,site=null){
  $('campaign-battle-title').textContent=name+(site?' · лесная вылазка':' · '+difficulty+' ★'+(trialReplay?' · повторное прохождение':''));
  $('campaign-frame').title='Сражение · '+name;
  $('campaign-battle').hidden=false;setInert(true);
- loadCampaignFrame('../index.html?greenwoodTrial='+trialToken+'&greenwoodNode='+id+(id===2&&!site&&artParams.get('crossing')==='1'?'&crossing=1':'')+'&greenwoodStars='+difficulty+(trialReplay?'&greenwoodReplay=1':'')+(id===1&&!replay&&!site&&campaignState?'&greenwoodResume=1':'')+(site?'&greenwoodGrind='+encodeURIComponent(site.id)+'&greenwoodGrindName='+encodeURIComponent(site.name):'')+'&v='+(id===2&&artParams.get('crossing')==='1'?'crossing-release-6':id===3?'ruins-provisions-1':id===4?'grove-trail-1':'reynar-first-1')+warriorPixelQuery+inspectionQuery);
+ loadCampaignFrame('../index.html?greenwoodTrial='+trialToken+'&greenwoodNode='+id+(id===2&&!site&&artParams.get('crossing')==='1'?'&crossing=1':'')+'&greenwoodStars='+difficulty+(trialReplay?'&greenwoodReplay=1':'')+(id===1&&!replay&&!site&&campaignState?'&greenwoodResume=1':'')+(site?'&greenwoodGrind='+encodeURIComponent(site.id)+'&greenwoodGrindName='+encodeURIComponent(site.name):'')+'&v='+(id===2&&artParams.get('crossing')==='1'?'silhouette-1':id===3?'ruins-provisions-1':id===4?'grove-trail-1':'reynar-first-1')+warriorPixelQuery+inspectionQuery);
 }
 window.noctarisSaveGreenwoodQuestKills=(source,token,node,grind,difficulty,counts)=>{
  if(!campaignMode||!trialToken||trialCasemates||trialSwamp||trialRidge||

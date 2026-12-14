@@ -8503,7 +8503,7 @@ if(classId==='mage')window.NoctarisMageLab?.activate(game);
 resetSceneSequence();
 currentEnemyVisual=null;queueEnemiesVisual=[];
 worldMapSwitching=false;
-updateUI();
+if(!mobileCrossing())updateUI();
 log('Добро пожаловать, '+cd.name+'!','xp');
 game.gameStarted=true;
 syncRegionalAudio();
@@ -14975,12 +14975,12 @@ if(game.victoryRun){
 
 function mobileCrossing(){
  return greenwoodTrial && greenwoodTrialNode===2 && !casRun && !greenwoodGrindId &&
-  !swampQuery && !ridgeQuery && game.player.class==='warrior' &&
+  !swampQuery && !ridgeQuery && ['warrior','rogue'].includes(game.player.class) &&
   new URLSearchParams(location.search).get('crossing')==='1';
 }
 async function startCrossing(){
  try{
-  const {playCrossing}=await import('./greenwood/crossing.mjs?v=combat-6');
+  const {playCrossing}= game.player.class==='rogue'?await import('./greenwood/silhouette.mjs'):await import('./greenwood/crossing.mjs?v=combat-6');
   await playCrossing(game.player,game.enemies,won=>{
    if(!won){game.player.hp=0;greenwoodTrialReturn('defeat');return;}
    for(const enemy of game.enemies){
@@ -18998,7 +18998,7 @@ if(greenwoodTrial)window.addEventListener('DOMContentLoaded',()=>{
   try{
    if(!gameSpritesBuilt)buildSprites();
    if(p.class==='warrior'&&!await installApprovedWarriorV2())throw Error('Не удалось загрузить утверждённые анимации воина: '+window.noctarisWarriorV2.error);
-   if(p.class==='rogue')await installRogueNative();
+   if(p.class==='rogue'&&!(greenwoodTrialNode===2&&new URLSearchParams(location.search).get('crossing')==='1'))await installRogueNative();
    if(casQuery){
     // The map has already saved accepted jobs. This copy drives the native
     // notification only; checkpoint receipts on the map award actual progress.
